@@ -4,15 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0F2942" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="OSC SMADATA" />
   <meta name="description" content="One Stop Center SMADATA - Portal Pautan & Sistem Sekolah (PWA)" />
   <title>One Stop Center SMADATA</title>
 
-  <!-- Official PWA Manifest & Apple Touch Icon for Vercel Hosting -->
+  <!-- Official PWA Manifest & App Icons for Vercel Standalone WebAPK -->
   <link rel="manifest" id="pwa-manifest-link" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1tVZ5RY3R7hdDIAvIZvITG0GZFEy4VnNi" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -88,7 +90,7 @@
       <!-- School Logo & Title Row -->
       <div class="flex items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-3.5 min-w-0">
-          <!-- School Emblem Container with Multi-stage Google Drive Loader + Crest Fallback -->
+          <!-- School Emblem Container with Local + Multi-stage Google Drive Loader + Crest Fallback -->
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 p-1.5 shadow-md flex items-center justify-center shrink-0 border border-white/40 overflow-hidden">
             <img
               id="school-logo-img"
@@ -97,7 +99,7 @@
               class="w-full h-full object-contain rounded-xl"
               onerror="handleLogoFallback(this)"
             />
-            <!-- Fallback SVG Crest if Google Drive restricts hotlinking -->
+            <!-- Fallback SVG Crest if external image is unavailable -->
             <div id="school-logo-fallback" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-amber-400 to-amber-500 rounded-xl text-[#0F2942] font-display font-extrabold text-[10px] leading-tight text-center p-1">
               <svg class="w-6 h-6 text-[#0F2942] mb-0.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4zm0 4.18l5 2.22v3.6c0 3.7-2.56 7.16-5 8.18-2.44-1.02-5-4.48-5-8.18V8.4l5-2.22z"/>
@@ -498,7 +500,7 @@
       <div class="bg-gradient-to-r from-[#0F2942] to-[#164E63] px-5 py-4 text-white flex items-center justify-between">
         <div>
           <h2 id="pwa-modal-title" class="font-display font-bold text-base">Pasang One Stop Center SMADATA</h2>
-          <p class="text-[11px] text-teal-100">Akses pantas terus dari skrin utama telefon anda</p>
+          <p class="text-[11px] text-teal-100">Skrin penuh tanpa bar URL terus di telefon anda</p>
         </div>
         <button type="button" onclick="closePwaModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -510,8 +512,9 @@
       <div class="p-5 space-y-3 text-xs text-slate-600">
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <p class="font-bold text-slate-800">🤖 Pengguna Android (Chrome / Edge)</p>
-          <p>1. Tekan ikon menu <strong>⋮</strong> di penjuru kanan atas pelayar.</p>
-          <p>2. Pilih <strong>"Install app"</strong> atau <strong>"Add to Home screen"</strong>.</p>
+          <p>1. Buka pautan Vercel dan tunggu <strong>5 saat</strong>.</p>
+          <p>2. Tekan ikon menu <strong>⋮</strong> di penjuru kanan atas pelayar.</p>
+          <p>3. Pilih <strong>"Install app"</strong> *(bukan Create shortcut)* dan tekan <strong>Install</strong>.</p>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <p class="font-bold text-slate-800">🍎 Pengguna iPhone / iPad (Safari)</p>
@@ -728,9 +731,10 @@
       CHAT_USER: 'smadata_osc_chat_user_v2'
     };
 
-    // Multi-stage School Logo URLs (Google Drive File ID: 1tVZ5RY3R7hdDIAvIZvITG0GZFEy4VnNi)
+    // Multi-stage School Logo URLs (Google Drive + Local Vercel icon fallback)
     const LOGO_SOURCES = [
       'https://lh3.googleusercontent.com/d/1tVZ5RY3R7hdDIAvIZvITG0GZFEy4VnNi',
+      './icon-192.png',
       'https://drive.google.com/thumbnail?id=1tVZ5RY3R7hdDIAvIZvITG0GZFEy4VnNi&sz=w400',
       'https://drive.google.com/uc?export=view&id=1tVZ5RY3R7hdDIAvIZvITG0GZFEy4VnNi'
     ];
@@ -2373,7 +2377,7 @@
           <div class="bg-gradient-to-r from-[#0F2942] to-[#0D9488] rounded-2xl p-4 text-white shadow-sm flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="font-display font-bold text-sm">Pasang Aplikasi (PWA)</p>
-              <p class="text-[11px] text-teal-100 mt-0.5">Tambah ikon One Stop Center SMADATA ke skrin utama telefon</p>
+              <p class="text-[11px] text-teal-100 mt-0.5">Buka skrin penuh tanpa bar URL terus dari telefon anda</p>
             </div>
             <button
               type="button"
@@ -2413,7 +2417,7 @@
             <button type="button" onclick="openPwaModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
               <div>
                 <p class="text-xs sm:text-sm font-semibold text-slate-800">📲 Panduan Pasang Aplikasi (PWA)</p>
-                <p class="text-[11px] text-slate-500">Cara tambah ikon ke skrin utama Android &amp; iPhone</p>
+                <p class="text-[11px] text-slate-500">Cara pasang aplikasi penuh tanpa bar URL di Android &amp; iPhone</p>
               </div>
               <span class="text-slate-400">›</span>
             </button>
