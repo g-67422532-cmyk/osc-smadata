@@ -1,0 +1,25 @@
+{
+  "name": "One Stop Center SMADATA",
+  "short_name": "OSC SMADATA",
+  "description": "Portal Pautan & Sistem Sekolah SMADATA (PWA)",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F5F9",
+  "theme_color": "#0F2942",
+  "icons": [
+    {
+      "src": "https://drive.google.com/file/d/1tVZ5RY3R7hdDIAvIZvITG0GZFEy4VnNi/view?usp=sharing",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://drive.google.com/file/d/1tVZ5RY3R7hdDIAvIZvITG0GZFEy4VnNi/view?usp=sharing",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
