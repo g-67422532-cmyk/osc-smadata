@@ -1,5 +1,11 @@
-const CACHE_NAME = 'osc-smadata-cache-v1';
-const ASSETS_TO_CACHE = ['/', '/index.html', '/manifest.json'];
+const CACHE_NAME = 'osc-smadata-cache-v2';
+const ASSETS_TO_CACHE = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/icon-192.png',
+  '/icon-512.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -20,7 +26,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Jangan cache permintaan API Google Apps Script supaya data sentiasa terkini
   if (event.request.url.includes('script.google.com')) {
     return;
   }
