@@ -88,7 +88,7 @@
 
     /* Safe area padding for iOS PWA bottom bar */
     .pb-safe {
-      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+      padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
     }
   </style>
 </head>
@@ -183,7 +183,7 @@
     </div>
 
     <!-- ==================== MAIN CONTENT AREA ==================== -->
-    <main id="main-content" class="flex-1 px-4 sm:px-5 pt-4 pb-28 space-y-5">
+    <main id="main-content" class="flex-1 px-4 sm:px-5 pt-4 pb-24 space-y-5">
       <!-- Dynamic tab views rendered here -->
     </main>
 
@@ -205,63 +205,63 @@
       ></iframe>
     </div>
 
-    <!-- ==================== BOTTOM NAVIGATION BAR (HEADER GRADIENT + CENTER UTAMA CIRCLE) ==================== -->
-    <nav id="bottom-nav" aria-label="Navigasi Utama" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl bg-gradient-to-r from-[#0F2942] via-[#164E63] to-[#0D9488] text-white rounded-t-[26px] shadow-[0_-6px_20px_rgba(15,41,66,0.22)] z-40 pb-safe overflow-visible">
-      <div class="grid grid-cols-5 items-center">
+    <!-- ==================== BOTTOM NAVIGATION BAR (COMPACT + CENTER UTAMA CIRCLE) ==================== -->
+    <nav id="bottom-nav" aria-label="Navigasi Utama" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl bg-gradient-to-r from-[#0F2942] via-[#164E63] to-[#0D9488] text-white rounded-t-[20px] shadow-[0_-4px_16px_rgba(15,41,66,0.2)] z-40 pb-safe overflow-visible">
+      <div class="grid grid-cols-5 items-center h-[48px] sm:h-[52px]">
         <!-- 1. Paling Kiri: Kategori -->
-        <button type="button" data-tab="kategori" onclick="switchTab('kategori')" class="nav-btn group relative flex flex-col items-center justify-center py-2.5 px-1 text-white/85 hover:text-white transition cursor-pointer">
-          <svg class="w-5 h-5 mb-0.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button type="button" data-tab="kategori" onclick="switchTab('kategori')" class="nav-btn group relative flex flex-col items-center justify-center h-full px-1 pb-1 text-white/85 hover:text-white transition cursor-pointer">
+          <svg class="w-[19px] h-[19px] text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
           </svg>
-          <span class="text-[11px] font-medium text-white">Kategori</span>
-          <span class="nav-indicator hidden mt-0.5 w-4 h-[2.5px] rounded-full bg-white"></span>
+          <span class="text-[10px] leading-tight font-medium text-white mt-0.5">Kategori</span>
+          <span class="nav-indicator hidden absolute bottom-0.5 w-3.5 h-[2px] rounded-full bg-white"></span>
         </button>
 
         <!-- 2. Antara Kategori & Utama: Chat -->
-        <button type="button" data-tab="bual" onclick="switchTab('bual')" class="nav-btn group relative flex flex-col items-center justify-center py-2.5 px-1 text-white/85 hover:text-white transition cursor-pointer">
-          <svg class="w-5 h-5 mb-0.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button type="button" data-tab="bual" onclick="switchTab('bual')" class="nav-btn group relative flex flex-col items-center justify-center h-full px-1 pb-1 text-white/85 hover:text-white transition cursor-pointer">
+          <svg class="w-[19px] h-[19px] text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
           </svg>
-          <span class="text-[11px] font-medium text-white">Chat</span>
-          <span class="nav-indicator hidden mt-0.5 w-4 h-[2.5px] rounded-full bg-white"></span>
+          <span class="text-[10px] leading-tight font-medium text-white mt-0.5">Chat</span>
+          <span class="nav-indicator hidden absolute bottom-0.5 w-3.5 h-[2px] rounded-full bg-white"></span>
         </button>
 
         <!-- 3. Tengah (Betul-Betul Center): Utama -->
-        <div class="flex items-center justify-center">
+        <div class="relative flex items-center justify-center h-full">
           <button
             type="button"
             data-tab="utama"
             onclick="switchTab('utama')"
             aria-label="Utama"
-            class="nav-btn nav-center-btn group relative -mt-7 flex flex-col items-center justify-center w-[68px] h-[68px] sm:w-[72px] sm:h-[72px] rounded-full bg-gradient-to-b from-[#14B8A6] to-[#0F766E] text-white border-[4px] border-[#F1F5F9] shadow-[0_6px_18px_rgba(13,148,136,0.45)] ring-2 ring-teal-300/60 active:scale-95 transition-all cursor-pointer"
+            class="nav-btn nav-center-btn group absolute -top-2.5 left-1/2 -translate-x-1/2 flex flex-col items-center justify-center w-[54px] h-[54px] sm:w-[58px] sm:h-[58px] rounded-full bg-gradient-to-b from-[#14B8A6] to-[#0F766E] text-white border-[3px] border-[#F1F5F9] shadow-[0_4px_14px_rgba(13,148,136,0.4)] ring-2 ring-teal-300/60 active:scale-95 transition-all cursor-pointer"
           >
-            <svg class="w-6 h-6 sm:w-7 sm:h-7 mb-0.5 text-white drop-shadow-xs" fill="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 sm:w-[22px] sm:h-[22px] text-white drop-shadow-xs" fill="currentColor" viewBox="0 0 24 24">
               <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
               <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
             </svg>
-            <span class="text-[11px] font-bold text-white leading-none tracking-tight">Utama</span>
+            <span class="text-[9.5px] sm:text-[10px] font-bold text-white leading-none tracking-tight mt-0.5">Utama</span>
           </button>
         </div>
 
         <!-- 4. Sebelah Menu (Antara Utama & Menu): Hebahan -->
-        <button type="button" data-tab="pengumuman" onclick="switchTab('pengumuman')" class="nav-btn group relative flex flex-col items-center justify-center py-2.5 px-1 text-white/85 hover:text-white transition cursor-pointer">
+        <button type="button" data-tab="pengumuman" onclick="switchTab('pengumuman')" class="nav-btn group relative flex flex-col items-center justify-center h-full px-1 pb-1 text-white/85 hover:text-white transition cursor-pointer">
           <div class="relative">
-            <svg class="w-5 h-5 mb-0.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-[19px] h-[19px] text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
-            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-300 ring-2 ring-[#164E63]"></span>
+            <span class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-amber-300 ring-2 ring-[#164E63]"></span>
           </div>
-          <span class="text-[11px] font-medium text-white">Hebahan</span>
-          <span class="nav-indicator hidden mt-0.5 w-4 h-[2.5px] rounded-full bg-white"></span>
+          <span class="text-[10px] leading-tight font-medium text-white mt-0.5">Hebahan</span>
+          <span class="nav-indicator hidden absolute bottom-0.5 w-3.5 h-[2px] rounded-full bg-white"></span>
         </button>
 
         <!-- 5. Paling Kanan: Menu -->
-        <button type="button" data-tab="info" onclick="switchTab('info')" class="nav-btn group relative flex flex-col items-center justify-center py-2.5 px-1 text-white/85 hover:text-white transition cursor-pointer">
-          <svg class="w-5 h-5 mb-0.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button type="button" data-tab="info" onclick="switchTab('info')" class="nav-btn group relative flex flex-col items-center justify-center h-full px-1 pb-1 text-white/85 hover:text-white transition cursor-pointer">
+          <svg class="w-[19px] h-[19px] text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" />
           </svg>
-          <span class="text-[11px] font-medium text-white">Menu</span>
-          <span class="nav-indicator hidden mt-0.5 w-4 h-[2.5px] rounded-full bg-white"></span>
+          <span class="text-[10px] leading-tight font-medium text-white mt-0.5">Menu</span>
+          <span class="nav-indicator hidden absolute bottom-0.5 w-3.5 h-[2px] rounded-full bg-white"></span>
         </button>
       </div>
     </nav>
