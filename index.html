@@ -319,6 +319,7 @@
               type="text"
               required
               placeholder="https://..."
+              oninput="handleEditUrlInput(this.value)"
               class="w-full rounded-xl border border-slate-300 pl-3.5 pr-14 py-2.5 text-slate-800 font-mono text-xs focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
             />
             <button
@@ -375,6 +376,46 @@
               <option value="pibg">PIBG</option>
             </select>
           </div>
+        </div>
+
+        <!-- Pilihan Cara Buka Pautan (Iframe atau Tab Baharu) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Cara Buka Pautan
+          </label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label id="open-mode-card-iframe" class="flex items-center gap-2.5 p-2.5 rounded-xl border border-teal-600 bg-teal-50/70 ring-2 ring-teal-500/20 cursor-pointer transition">
+              <input
+                type="radio"
+                name="edit-link-open-mode"
+                id="open-mode-iframe"
+                value="iframe"
+                checked
+                onchange="onManualOpenModeChange('iframe')"
+                class="accent-teal-600 w-4 h-4 shrink-0"
+              />
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 leading-tight">Iframe</p>
+                <p class="text-[10px] text-slate-500 leading-tight mt-0.5">Buka dalam app</p>
+              </div>
+            </label>
+
+            <label id="open-mode-card-newtab" class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-sky-300 cursor-pointer transition">
+              <input
+                type="radio"
+                name="edit-link-open-mode"
+                id="open-mode-newtab"
+                value="newtab"
+                onchange="onManualOpenModeChange('newtab')"
+                class="accent-sky-600 w-4 h-4 shrink-0"
+              />
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 leading-tight">Tab Baharu</p>
+                <p class="text-[10px] text-slate-500 leading-tight mt-0.5">Pelayar / App luar</p>
+              </div>
+            </label>
+          </div>
+          <p class="text-[10.5px] text-slate-400 mt-1">Nota: Google Sites, portal idMe/KPM &amp; AppSheet disyorkan pilih <strong>Tab Baharu</strong>.</p>
         </div>
 
         <!-- Ikon / Emoji Picker -->
@@ -750,6 +791,7 @@
     ];
     let logoFallbackIndex = 0;
     let activeSortableInstances = [];
+    let openModeManuallyPicked = false;
 
     // Role Filter Pills
     const ROLE_FILTERS = [
@@ -780,7 +822,8 @@
         category: 'utama',
         role: 'guru',
         icon: '3d:face-scan',
-        order: 1
+        order: 1,
+        openMode: 'newtab'
       },
       {
         id: 'utama-2',
@@ -790,7 +833,8 @@
         category: 'utama',
         role: 'semua',
         icon: '3d:folder-cloud',
-        order: 2
+        order: 2,
+        openMode: 'iframe'
       },
       {
         id: 'utama-3',
@@ -800,7 +844,8 @@
         category: 'utama',
         role: 'semua',
         icon: '3d:calendar-takwim',
-        order: 3
+        order: 3,
+        openMode: 'iframe'
       },
       {
         id: 'utama-4',
@@ -810,7 +855,8 @@
         category: 'utama',
         role: 'semua',
         icon: '3d:id-card',
-        order: 4
+        order: 4,
+        openMode: 'newtab'
       },
 
       // Pengurusan Guru
@@ -822,7 +868,8 @@
         category: 'guru',
         role: 'guru',
         icon: '👩‍🏫',
-        order: 5
+        order: 5,
+        openMode: 'newtab'
       },
       {
         id: 'guru-2',
@@ -832,7 +879,8 @@
         category: 'guru',
         role: 'guru',
         icon: '📝',
-        order: 6
+        order: 6,
+        openMode: 'newtab'
       },
       {
         id: 'guru-3',
@@ -842,7 +890,8 @@
         category: 'guru',
         role: 'guru',
         icon: '🪪',
-        order: 7
+        order: 7,
+        openMode: 'newtab'
       },
       {
         id: 'guru-4',
@@ -852,7 +901,8 @@
         category: 'guru',
         role: 'guru',
         icon: '3d:laptop',
-        order: 8
+        order: 8,
+        openMode: 'newtab'
       },
 
       // Hal Ehwal Murid
@@ -864,7 +914,8 @@
         category: 'hem',
         role: 'guru',
         icon: '✅',
-        order: 9
+        order: 9,
+        openMode: 'newtab'
       },
       {
         id: 'hem-2',
@@ -874,7 +925,8 @@
         category: 'hem',
         role: 'murid',
         icon: '3d:book-stack',
-        order: 10
+        order: 10,
+        openMode: 'newtab'
       },
       {
         id: 'hem-3',
@@ -884,7 +936,8 @@
         category: 'hem',
         role: 'guru',
         icon: '⚖️',
-        order: 11
+        order: 11,
+        openMode: 'newtab'
       },
 
       // Akademik & Penilaian
@@ -896,7 +949,8 @@
         category: 'akademik',
         role: 'murid',
         icon: '3d:grad-cap',
-        order: 12
+        order: 12,
+        openMode: 'newtab'
       },
       {
         id: 'aka-2',
@@ -906,7 +960,8 @@
         category: 'akademik',
         role: 'semua',
         icon: '3d:clock',
-        order: 13
+        order: 13,
+        openMode: 'iframe'
       },
       {
         id: 'aka-3',
@@ -916,7 +971,8 @@
         category: 'akademik',
         role: 'murid',
         icon: '📖',
-        order: 14
+        order: 14,
+        openMode: 'newtab'
       },
 
       // Ibu Bapa & PIBG
@@ -928,7 +984,8 @@
         category: 'pibg',
         role: 'pibg',
         icon: '3d:school',
-        order: 15
+        order: 15,
+        openMode: 'newtab'
       },
       {
         id: 'pibg-2',
@@ -938,7 +995,8 @@
         category: 'pibg',
         role: 'ibubapa',
         icon: '💬',
-        order: 16
+        order: 16,
+        openMode: 'iframe'
       },
 
       // Dokumen & Borang
@@ -950,7 +1008,8 @@
         category: 'dokumen',
         role: 'ibubapa',
         icon: '3d:clipboard',
-        order: 17
+        order: 17,
+        openMode: 'iframe'
       },
       {
         id: 'dok-2',
@@ -960,7 +1019,8 @@
         category: 'dokumen',
         role: 'semua',
         icon: '📁',
-        order: 18
+        order: 18,
+        openMode: 'iframe'
       }
     ];
 
@@ -1156,6 +1216,15 @@
     }
 
     /**
+     * Utility: Normalize Open Mode ('iframe' | 'newtab' | '')
+     */
+    function normalizeOpenMode(val) {
+      const cleaned = String(val || '').trim().toLowerCase();
+      if (cleaned === 'newtab' || cleaned === 'iframe') return cleaned;
+      return '';
+    }
+
+    /**
      * Utility: Toast Notification (Replaces alert)
      */
     function showToast(message, type = 'info') {
@@ -1261,7 +1330,12 @@
         state.categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
 
         const savedLinks = localStorage.getItem(STORAGE_KEYS.LINKS);
-        state.links = savedLinks ? JSON.parse(savedLinks) : [...DEFAULT_LINKS];
+        state.links = savedLinks
+          ? JSON.parse(savedLinks).map((l) => ({
+              ...l,
+              openMode: normalizeOpenMode(l.openMode)
+            }))
+          : [...DEFAULT_LINKS];
 
         const savedAnns = localStorage.getItem(STORAGE_KEYS.ANNOUNCEMENTS);
         state.announcements = savedAnns ? JSON.parse(savedAnns) : [...DEFAULT_ANNOUNCEMENTS];
@@ -1347,9 +1421,12 @@
         }
 
         if (Array.isArray(data.links) && data.links.length > 0) {
-          state.links = [...data.links].sort(
-            (a, b) => Number(a.order || 99) - Number(b.order || 99)
-          );
+          state.links = [...data.links]
+            .map((l) => ({
+              ...l,
+              openMode: normalizeOpenMode(l.openMode)
+            }))
+            .sort((a, b) => Number(a.order || 99) - Number(b.order || 99));
         }
 
         if (Array.isArray(data.announcements)) {
@@ -1424,7 +1501,7 @@
         return true;
       } catch (err) {
         state.syncStatus = 'error';
-        showToast('Susunan disimpan di peranti (Gagal hantar ke Google Sheets).', 'info');
+        showToast('Perubahan disimpan di peranti (Gagal hantar ke Google Sheets).', 'info');
         return false;
       }
     }
@@ -1538,10 +1615,21 @@
     }
 
     function isDirectExternalLink(link, normalizedUrl) {
+      // Skim appsheet:// tidak boleh dimuatkan di dalam iframe
+      if (/^appsheet:\/\//i.test(String(normalizedUrl || ''))) {
+        return true;
+      }
+
+      // Utamakan pilihan manual Admin (iframe atau newtab) jika ditetapkan
+      const savedMode = normalizeOpenMode(link && link.openMode);
+      if (savedMode === 'newtab') return true;
+      if (savedMode === 'iframe') return false;
+
+      // Sandaran automatik untuk data lama yang belum mempunyai nilai openMode
       return (
         isAppSheetUrl(normalizedUrl) ||
         isGoogleSiteUrl(normalizedUrl) ||
-        isKpmOrIdmeLink(link, normalizedUrl)
+        isKpmOrIdmeLink(link || {}, normalizedUrl)
       );
     }
 
@@ -1583,8 +1671,6 @@
         return;
       }
 
-      // AppSheet, Google Sites, serta KPM/idMe dibuka melalui Chrome Custom Tab / aplikasi terus
-      // (mengelakkan bug bounce-back window.location.assign pada WebAPK Android & sekatan preview)
       if (isDirectExternalLink(link, targetUrl)) {
         openExternalTarget(targetUrl);
         return;
@@ -2722,6 +2808,56 @@
     /**
      * ==================== MODAL & CRUD: ITEM SISTEM ====================
      */
+    function setLinkOpenModeUI(mode) {
+      const finalMode = mode === 'newtab' ? 'newtab' : 'iframe';
+      const iframeRadio = document.getElementById('open-mode-iframe');
+      const newtabRadio = document.getElementById('open-mode-newtab');
+      const iframeCard = document.getElementById('open-mode-card-iframe');
+      const newtabCard = document.getElementById('open-mode-card-newtab');
+
+      if (iframeRadio) iframeRadio.checked = finalMode === 'iframe';
+      if (newtabRadio) newtabRadio.checked = finalMode === 'newtab';
+
+      if (iframeCard) {
+        iframeCard.className =
+          finalMode === 'iframe'
+            ? 'flex items-center gap-2.5 p-2.5 rounded-xl border border-teal-600 bg-teal-50/70 ring-2 ring-teal-500/20 cursor-pointer transition'
+            : 'flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-teal-300 cursor-pointer transition';
+      }
+
+      if (newtabCard) {
+        newtabCard.className =
+          finalMode === 'newtab'
+            ? 'flex items-center gap-2.5 p-2.5 rounded-xl border border-sky-600 bg-sky-50/70 ring-2 ring-sky-500/20 cursor-pointer transition'
+            : 'flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-sky-300 cursor-pointer transition';
+      }
+    }
+
+    function onManualOpenModeChange(mode) {
+      openModeManuallyPicked = true;
+      setLinkOpenModeUI(mode);
+    }
+
+    function handleEditUrlInput(rawUrl) {
+      const existingId = document.getElementById('edit-link-id').value.trim();
+      if (existingId || openModeManuallyPicked) return;
+
+      const normalized = normalizeLinkUrl(rawUrl);
+      if (!normalized) return;
+
+      const shouldSuggestNewTab =
+        isAppSheetUrl(normalized) ||
+        isGoogleSiteUrl(normalized) ||
+        /(moe\.gov\.my|gov\.my|delima\.edu\.my|idme)/i.test(normalized);
+
+      setLinkOpenModeUI(shouldSuggestNewTab ? 'newtab' : 'iframe');
+    }
+
+    function getSelectedOpenMode() {
+      const newtabRadio = document.getElementById('open-mode-newtab');
+      return newtabRadio && newtabRadio.checked ? 'newtab' : 'iframe';
+    }
+
     function populateCategorySelect(selectedCatId = 'utama') {
       const select = document.getElementById('edit-link-category');
       if (!select) return;
@@ -2775,7 +2911,9 @@
           const text = await navigator.clipboard.readText();
           const urlInput = document.getElementById('edit-link-url');
           if (urlInput && text) {
-            urlInput.value = text.trim();
+            const trimmed = text.trim();
+            urlInput.value = trimmed;
+            handleEditUrlInput(trimmed);
             showToast('URL berjaya ditampal!', 'success');
           }
         } else {
@@ -2795,12 +2933,14 @@
       const modalTitle = document.getElementById('modal-title');
       if (modalTitle) modalTitle.textContent = 'Tambah Sistem Baharu';
 
+      openModeManuallyPicked = false;
       document.getElementById('edit-link-id').value = '';
       document.getElementById('edit-link-title').value = '';
       document.getElementById('edit-link-url').value = '';
       document.getElementById('edit-link-subtitle').value = '';
       document.getElementById('edit-link-role').value = 'semua';
 
+      setLinkOpenModeUI('iframe');
       populateCategorySelect(defaultCategory);
       renderEmojiPicker('3d:star');
       if (modal) modal.classList.remove('hidden');
@@ -2815,11 +2955,17 @@
       const modalTitle = document.getElementById('modal-title');
       if (modalTitle) modalTitle.textContent = 'Sunting Maklumat Sistem';
 
+      openModeManuallyPicked = true;
       document.getElementById('edit-link-id').value = link.id;
       document.getElementById('edit-link-title').value = link.title || '';
       document.getElementById('edit-link-url').value = link.url || '';
       document.getElementById('edit-link-subtitle').value = link.subtitle || '';
       document.getElementById('edit-link-role').value = link.role || 'semua';
+
+      const currentMode =
+        normalizeOpenMode(link.openMode) ||
+        (isDirectExternalLink(link, normalizeLinkUrl(link.url)) ? 'newtab' : 'iframe');
+      setLinkOpenModeUI(currentMode);
 
       populateCategorySelect(link.category || 'utama');
       renderEmojiPicker(link.icon || '🔗');
@@ -2841,6 +2987,7 @@
       const subtitle = document.getElementById('edit-link-subtitle').value.trim();
       const category = document.getElementById('edit-link-category').value || 'utama';
       const role = document.getElementById('edit-link-role').value || 'semua';
+      const openMode = getSelectedOpenMode();
       const icon = document.getElementById('edit-link-icon').value || '🔗';
 
       if (!title || !url) {
@@ -2852,7 +2999,7 @@
       if (existingId) {
         const idx = state.links.findIndex((l) => l.id === existingId);
         if (idx !== -1) {
-          targetLink = { ...state.links[idx], title, url, subtitle, category, role, icon };
+          targetLink = { ...state.links[idx], title, url, subtitle, category, role, openMode, icon };
           state.links[idx] = targetLink;
         }
       } else {
@@ -2864,6 +3011,7 @@
           subtitle,
           category,
           role,
+          openMode,
           icon,
           order: maxOrder + 1
         };
