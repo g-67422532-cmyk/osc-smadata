@@ -1509,18 +1509,45 @@
     /**
      * ==================== SMART LINK ROUTER & IFRAME VIEWER ====================
      */
+    function normalizeLinkUrl(rawUrl) {
+      let cleaned = String(rawUrl || '')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .trim();
+      if (!cleaned) return '';
+      if (/^(javascript|data|vbscript):/i.test(cleaned)) return '';
+      if (!/^(https?:\/\/|appsheet:\/\/)/i.test(cleaned)) {
+        cleaned = 'https://' + cleaned;
+      }
+      return cleaned;
+    }
+
     function isAppSheetUrl(url) {
-      return /(appsheet\.com|appsheet:\/\/)/i.test(url);
+      return /(appsheet\.com|appsheet:\/\/)/i.test(String(url || ''));
+    }
+
+    function isGoogleSiteUrl(url) {
+      return /(^|\/\/|\.)sites\.google\.com(\/|$|\?|#)/i.test(String(url || ''));
     }
 
     function isKpmOrIdmeLink(link, url) {
       const combinedText = `${link.title || ''} ${link.subtitle || ''}`;
       return (
-        /(moe\.gov\.my|gov\.my|delima\.edu\.my|idme)/i.test(url) ||
+        /(moe\.gov\.my|gov\.my|delima\.edu\.my|idme)/i.test(String(url || '')) ||
         /\b(idme|kpm|delima|apdm|e-?operasi|splkpm|hrmis|ssdm)\b/i.test(combinedText)
       );
     }
 
+    function isDirectExternalLink(link, normalizedUrl) {
+      return (
+        isAppSheetUrl(normalizedUrl) ||
+        isGoogleSiteUrl(normalizedUrl) ||
+        isKpmOrIdmeLink(link, normalizedUrl)
+      );
+    }
+
+    /**
+     * Membuka pautan dalam Chrome Custom Tab (PWA Android) / tab luar tanpa menimpa halaman PWA
+     */
     function openExternalTarget(targetUrl) {
       try {
         const anchor = document.createElement('a');
@@ -1530,7 +1557,9 @@
         anchor.style.display = 'none';
         document.body.appendChild(anchor);
         anchor.click();
-        document.body.removeChild(anchor);
+        setTimeout(() => {
+          if (anchor.parentNode) anchor.parentNode.removeChild(anchor);
+        }, 150);
       } catch (err) {
         window.open(targetUrl, '_blank', 'noopener,noreferrer');
       }
@@ -1548,17 +1577,15 @@
       const link = state.links.find((l) => l.id === linkId);
       if (!link || !link.url) return;
 
-      let targetUrl = String(link.url).trim();
-      if (!/^(https?:\/\/|appsheet:\/\/)/i.test(targetUrl)) {
-        targetUrl = 'https://' + targetUrl;
-      }
-
-      if (isAppSheetUrl(targetUrl)) {
-        openExternalTarget(targetUrl);
+      const targetUrl = normalizeLinkUrl(link.url);
+      if (!targetUrl) {
+        showToast('Alamat URL tidak sah. Sila semak dalam mod Admin.', 'error');
         return;
       }
 
-      if (isKpmOrIdmeLink(link, targetUrl)) {
+      // AppSheet, Google Sites, serta KPM/idMe dibuka melalui Chrome Custom Tab / aplikasi terus
+      // (mengelakkan bug bounce-back window.location.assign pada WebAPK Android & sekatan preview)
+      if (isDirectExternalLink(link, targetUrl)) {
         openExternalTarget(targetUrl);
         return;
       }
@@ -1967,6 +1994,14 @@
                 ${utamaLinks
                   .map((link) => {
                     const safeId = escapeHtml(safeJsArg(link.id));
+                    const normalizedUrl = normalizeLinkUrl(link.url);
+                    const useNativeExternal = Boolean(
+                      normalizedUrl && isDirectExternalLink(link, normalizedUrl)
+                    );
+                    const openWrap = useNativeExternal
+                      ? `<a href="${escapeHtml(normalizedUrl)}" target="_blank" rel="noopener noreferrer" draggable="false" onclick="event.stopPropagation()" class="flex flex-col items-center text-center w-full no-underline text-inherit">`
+                      : `<div class="flex flex-col items-center text-center w-full">`;
+                    const closeWrap = useNativeExternal ? `</a>` : `</div>`;
                     return `
                       <div
                         data-link-id="${escapeHtml(link.id)}"
@@ -1991,15 +2026,17 @@
                             `
                             : ''
                         }
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105">
-                          ${renderIconMarkup(link.icon, 'w-14 h-14 sm:w-16 sm:h-16 text-5xl')}
-                        </div>
-                        <p class="font-display font-bold text-[11px] sm:text-xs text-slate-800 leading-tight line-clamp-1">${escapeHtml(link.title)}</p>
-                        ${
-                          link.subtitle
-                            ? `<p class="text-[10px] text-slate-500 leading-tight line-clamp-1 mt-0.5">${escapeHtml(link.subtitle)}</p>`
-                            : ''
-                        }
+                        ${openWrap}
+                          <div class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105">
+                            ${renderIconMarkup(link.icon, 'w-14 h-14 sm:w-16 sm:h-16 text-5xl')}
+                          </div>
+                          <p class="font-display font-bold text-[11px] sm:text-xs text-slate-800 leading-tight line-clamp-1">${escapeHtml(link.title)}</p>
+                          ${
+                            link.subtitle
+                              ? `<p class="text-[10px] text-slate-500 leading-tight line-clamp-1 mt-0.5">${escapeHtml(link.subtitle)}</p>`
+                              : ''
+                          }
+                        ${closeWrap}
                       </div>
                     `;
                   })
@@ -2104,6 +2141,14 @@
 
     function renderLinkItemRowHtml(link) {
       const safeId = escapeHtml(safeJsArg(link.id));
+      const normalizedUrl = normalizeLinkUrl(link.url);
+      const useNativeExternal = Boolean(
+        normalizedUrl && isDirectExternalLink(link, normalizedUrl)
+      );
+      const openWrap = useNativeExternal
+        ? `<a href="${escapeHtml(normalizedUrl)}" target="_blank" rel="noopener noreferrer" draggable="false" onclick="event.stopPropagation()" class="flex items-center gap-2.5 min-w-0 flex-1 no-underline text-inherit">`
+        : `<div class="flex items-center gap-2.5 min-w-0 flex-1">`;
+      const closeWrap = useNativeExternal ? `</a>` : `</div>`;
 
       return `
         <div
@@ -2111,19 +2156,21 @@
           onclick="openLinkInIframe('${safeId}')"
           class="draggable-link-item group px-3.5 py-2.5 flex items-center justify-between gap-2.5 hover:bg-sky-50/50 active:bg-sky-50 transition cursor-pointer"
         >
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
             ${
               state.isAdmin
                 ? `<span class="link-drag-handle inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-500 hover:bg-sky-100 hover:text-sky-700 text-xs font-bold cursor-grab active:cursor-grabbing shrink-0" style="touch-action:none" onclick="event.stopPropagation()" title="Seret untuk susun atau pindah kategori">⋮⋮</span>`
                 : ''
             }
-            <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              ${renderIconMarkup(link.icon, 'w-7 h-7 text-2xl')}
-            </div>
-            <div class="min-w-0">
-              <p class="font-semibold text-sm text-slate-800 truncate">${escapeHtml(link.title)}</p>
-              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(link.subtitle || getRoleLabel(link.role))}</p>
-            </div>
+            ${openWrap}
+              <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                ${renderIconMarkup(link.icon, 'w-7 h-7 text-2xl')}
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm text-slate-800 truncate">${escapeHtml(link.title)}</p>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(link.subtitle || getRoleLabel(link.role))}</p>
+              </div>
+            ${closeWrap}
           </div>
 
           ${
