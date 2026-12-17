@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="OSC SMADATA" />
-  <meta name="description" content="One Stop Center SMADATA - Portal Pautan & Sistem Sekolah (PWA)" />
+  <meta name="description" content="One Stop Center SMADATA - Portal Pengurusan & Sistem Sekolah (PWA)" />
   <title>One Stop Center SMADATA</title>
 
   <!-- Official PWA Manifest & App Icons for Vercel Standalone WebAPK -->
@@ -20,6 +20,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- SortableJS for Touch & Mouse Drag-and-Drop (Super Admin Only) -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -73,6 +76,16 @@
       animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    /* Drag & Drop Visual Feedback (Super Admin Only) */
+    .sortable-ghost {
+      opacity: 0.45;
+      background-color: #E0F2FE !important;
+      border: 2px dashed #0284C7 !important;
+    }
+    .sortable-chosen {
+      box-shadow: 0 10px 25px -5px rgba(15, 41, 66, 0.18);
+    }
+
     /* Safe area padding for iOS PWA bottom bar */
     .pb-safe {
       padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
@@ -114,17 +127,17 @@
               ONE STOP CENTER SMADATA
             </h1>
             <p class="text-xs sm:text-sm text-teal-100/90 font-medium truncate">
-              Portal Pautan &amp; Sistem Sekolah (PWA)
+              Portal Pengurusan &amp; Sistem Sekolah (PWA)
             </p>
           </div>
         </div>
 
-        <!-- Quick Add Link Button (Admin Only) -->
+        <!-- Quick Add Item Button (Admin Only) -->
         <button
           id="btn-header-add"
           type="button"
           onclick="openAddModal()"
-          title="Tambah Pautan Baharu"
+          title="Tambah Item Sistem Baharu"
           class="hidden shrink-0 inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-white/25 text-xs font-semibold px-3 py-2 rounded-xl backdrop-blur-sm transition cursor-pointer"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -144,7 +157,7 @@
         <input
           id="search-input"
           type="text"
-          placeholder="Cari pautan, sistem, atau borang..."
+          placeholder="Cari sistem, aplikasi, atau borang..."
           autocomplete="off"
           class="w-full bg-white text-slate-800 placeholder-slate-400 text-sm rounded-xl pl-10 pr-10 py-2.5 sm:py-3 shadow-sm border border-white/40 focus:outline-none focus:ring-2 focus:ring-amber-300 transition"
         />
@@ -179,7 +192,7 @@
       <!-- Loading Indicator -->
       <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 text-slate-600 pointer-events-none z-10">
         <div class="w-9 h-9 rounded-full border-4 border-slate-200 border-t-teal-600 animate-spin mb-2.5"></div>
-        <p id="iframe-loading-title" class="text-xs font-semibold text-slate-700">Memuatkan pautan...</p>
+        <p id="iframe-loading-title" class="text-xs font-semibold text-slate-700">Memuatkan sistem...</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Gunakan menu navigasi di bawah untuk kembali</p>
       </div>
 
@@ -187,62 +200,74 @@
       <iframe
         id="portal-iframe"
         src="about:blank"
-        title="Paparan Pautan SMADATA"
+        title="Paparan Sistem SMADATA"
         class="w-full flex-1 border-0 bg-white"
       ></iframe>
     </div>
 
-    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
-    <nav id="bottom-nav" aria-label="Navigasi Utama" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,41,66,0.08)] z-40 pb-safe">
-      <div class="grid grid-cols-5">
-        <button type="button" data-tab="utama" onclick="switchTab('utama')" class="nav-btn group relative flex flex-col items-center justify-center py-2 px-1 text-[#0F2942] transition cursor-pointer">
-          <span class="nav-indicator absolute top-0 left-3 right-3 h-[3px] rounded-b-full bg-[#0F2942] transition-all"></span>
-          <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
-            <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
-          </svg>
-          <span class="text-[11px] font-semibold">Utama</span>
-        </button>
-
-        <button type="button" data-tab="kategori" onclick="switchTab('kategori')" class="nav-btn group relative flex flex-col items-center justify-center py-2 px-1 text-slate-500 hover:text-[#0F2942] transition cursor-pointer">
-          <span class="nav-indicator hidden absolute top-0 left-3 right-3 h-[3px] rounded-b-full bg-[#0F2942] transition-all"></span>
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <!-- ==================== BOTTOM NAVIGATION BAR (HEADER GRADIENT + CENTER UTAMA CIRCLE) ==================== -->
+    <nav id="bottom-nav" aria-label="Navigasi Utama" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl bg-gradient-to-r from-[#0F2942] via-[#164E63] to-[#0D9488] text-white rounded-t-[26px] shadow-[0_-6px_20px_rgba(15,41,66,0.22)] z-40 pb-safe overflow-visible">
+      <div class="grid grid-cols-5 items-center">
+        <!-- 1. Paling Kiri: Kategori -->
+        <button type="button" data-tab="kategori" onclick="switchTab('kategori')" class="nav-btn group relative flex flex-col items-center justify-center py-2.5 px-1 text-white/85 hover:text-white transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
           </svg>
-          <span class="text-[11px] font-medium">Kategori</span>
+          <span class="text-[11px] font-medium text-white">Kategori</span>
+          <span class="nav-indicator hidden mt-0.5 w-4 h-[2.5px] rounded-full bg-white"></span>
         </button>
 
-        <button type="button" data-tab="bual" onclick="switchTab('bual')" class="nav-btn group relative flex flex-col items-center justify-center py-2 px-1 text-slate-500 hover:text-[#0F2942] transition cursor-pointer">
-          <span class="nav-indicator hidden absolute top-0 left-3 right-3 h-[3px] rounded-b-full bg-[#0F2942] transition-all"></span>
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- 2. Antara Kategori & Utama: Chat -->
+        <button type="button" data-tab="bual" onclick="switchTab('bual')" class="nav-btn group relative flex flex-col items-center justify-center py-2.5 px-1 text-white/85 hover:text-white transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
           </svg>
-          <span class="text-[11px] font-medium">Chat</span>
+          <span class="text-[11px] font-medium text-white">Chat</span>
+          <span class="nav-indicator hidden mt-0.5 w-4 h-[2.5px] rounded-full bg-white"></span>
         </button>
 
-        <button type="button" data-tab="pengumuman" onclick="switchTab('pengumuman')" class="nav-btn group relative flex flex-col items-center justify-center py-2 px-1 text-slate-500 hover:text-[#0F2942] transition cursor-pointer">
-          <span class="nav-indicator hidden absolute top-0 left-3 right-3 h-[3px] rounded-b-full bg-[#0F2942] transition-all"></span>
+        <!-- 3. Tengah (Betul-Betul Center): Utama -->
+        <div class="flex items-center justify-center">
+          <button
+            type="button"
+            data-tab="utama"
+            onclick="switchTab('utama')"
+            aria-label="Utama"
+            class="nav-btn nav-center-btn group relative -mt-7 flex flex-col items-center justify-center w-[68px] h-[68px] sm:w-[72px] sm:h-[72px] rounded-full bg-gradient-to-b from-[#14B8A6] to-[#0F766E] text-white border-[4px] border-[#F1F5F9] shadow-[0_6px_18px_rgba(13,148,136,0.45)] ring-2 ring-teal-300/60 active:scale-95 transition-all cursor-pointer"
+          >
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 mb-0.5 text-white drop-shadow-xs" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
+              <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
+            </svg>
+            <span class="text-[11px] font-bold text-white leading-none tracking-tight">Utama</span>
+          </button>
+        </div>
+
+        <!-- 4. Sebelah Menu (Antara Utama & Menu): Hebahan -->
+        <button type="button" data-tab="pengumuman" onclick="switchTab('pengumuman')" class="nav-btn group relative flex flex-col items-center justify-center py-2.5 px-1 text-white/85 hover:text-white transition cursor-pointer">
           <div class="relative">
-            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 mb-0.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
-            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-300 ring-2 ring-[#164E63]"></span>
           </div>
-          <span class="text-[11px] font-medium">Pengumuman</span>
+          <span class="text-[11px] font-medium text-white">Hebahan</span>
+          <span class="nav-indicator hidden mt-0.5 w-4 h-[2.5px] rounded-full bg-white"></span>
         </button>
 
-        <button type="button" data-tab="info" onclick="switchTab('info')" class="nav-btn group relative flex flex-col items-center justify-center py-2 px-1 text-slate-500 hover:text-[#0F2942] transition cursor-pointer">
-          <span class="nav-indicator hidden absolute top-0 left-3 right-3 h-[3px] rounded-b-full bg-[#0F2942] transition-all"></span>
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- 5. Paling Kanan: Menu -->
+        <button type="button" data-tab="info" onclick="switchTab('info')" class="nav-btn group relative flex flex-col items-center justify-center py-2.5 px-1 text-white/85 hover:text-white transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" />
           </svg>
-          <span class="text-[11px] font-medium">Menu / Info</span>
+          <span class="text-[11px] font-medium text-white">Menu</span>
+          <span class="nav-indicator hidden mt-0.5 w-4 h-[2.5px] rounded-full bg-white"></span>
         </button>
       </div>
     </nav>
   </div>
 
-  <!-- ==================== MODAL POPUP: EDIT / TAMBAH PAUTAN ==================== -->
+  <!-- ==================== MODAL POPUP: EDIT / TAMBAH ITEM SISTEM ==================== -->
   <div id="link-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up max-h-[92vh] flex flex-col">
       <!-- Modal Header -->
@@ -254,8 +279,8 @@
             </svg>
           </span>
           <div>
-            <h2 id="modal-title" class="font-display font-bold text-base">Sunting Pautan</h2>
-            <p class="text-[11px] text-teal-100">Kemas kini maklumat &amp; alamat pautan sekolah</p>
+            <h2 id="modal-title" class="font-display font-bold text-base">Sunting Maklumat Sistem</h2>
+            <p class="text-[11px] text-teal-100">Kemas kini maklumat &amp; alamat URL sistem sekolah</p>
           </div>
         </div>
         <button type="button" onclick="closeLinkModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
@@ -269,10 +294,10 @@
       <form id="link-form" onsubmit="saveLinkForm(event)" class="p-5 space-y-4 overflow-y-auto">
         <input type="hidden" id="edit-link-id" />
 
-        <!-- Nama Pautan -->
+        <!-- Nama Sistem -->
         <div>
           <label for="edit-link-title" class="block text-xs font-semibold text-slate-700 mb-1">
-            Nama Pautan <span class="text-rose-500">*</span>
+            Nama Sistem / Modul <span class="text-rose-500">*</span>
           </label>
           <input
             id="edit-link-title"
@@ -283,10 +308,10 @@
           />
         </div>
 
-        <!-- URL Pautan -->
+        <!-- Alamat URL -->
         <div>
           <label for="edit-link-url" class="block text-xs font-semibold text-slate-700 mb-1">
-            Alamat Pautan (URL) <span class="text-rose-500">*</span>
+            Alamat URL Sistem <span class="text-rose-500">*</span>
           </label>
           <div class="relative">
             <input
@@ -299,13 +324,13 @@
             <button
               type="button"
               onclick="pasteClipboardToUrl()"
-              title="Tampal pautan"
+              title="Tampal URL"
               class="absolute inset-y-0 right-2.5 flex items-center text-slate-400 hover:text-teal-600 text-xs font-medium cursor-pointer"
             >
               Tampal
             </button>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">Masukkan pautan Google Form, Google Drive, Portal KPM, atau laman web.</p>
+          <p class="text-[11px] text-slate-400 mt-1">Masukkan URL Google Form, Google Drive, Portal KPM, atau laman web.</p>
         </div>
 
         <!-- Subtajuk / Label Ringkas -->
@@ -356,10 +381,10 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="block text-xs font-semibold text-slate-700">
-              Pilih Ikon Pautan (3D &amp; Klasik)
+              Pilih Ikon (3D &amp; Klasik)
             </label>
             <span id="selected-icon-label" class="text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">
-              Pautan
+              Web / URL
             </span>
           </div>
           <div id="emoji-picker-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200 max-h-44 overflow-y-auto">
@@ -368,7 +393,7 @@
           <input type="hidden" id="edit-link-icon" value="🔗" />
         </div>
 
-        <!-- Modal Action Footer (No Delete Button) -->
+        <!-- Modal Action Footer -->
         <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
           <button
             type="button"
@@ -388,12 +413,12 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL POPUP: TAMBAH PENGUMUMAN ==================== -->
+  <!-- ==================== MODAL POPUP: TAMBAH HEBAHAN ==================== -->
   <div id="announcement-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="ann-modal-title">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up max-h-[90vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#0F2942] to-[#0D9488] px-5 py-4 text-white flex items-center justify-between">
         <div>
-          <h2 id="ann-modal-title" class="font-display font-bold text-base">Tambah Pengumuman Baharu</h2>
+          <h2 id="ann-modal-title" class="font-display font-bold text-base">Tambah Hebahan Baharu</h2>
           <p class="text-[11px] text-teal-100">Siarkan hebahan rasmi untuk warga SMADATA</p>
         </div>
         <button type="button" onclick="closeAnnouncementModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
@@ -406,7 +431,7 @@
       <form onsubmit="saveAnnouncementForm(event)" class="p-5 space-y-4 overflow-y-auto">
         <div>
           <label for="ann-title-input" class="block text-xs font-semibold text-slate-700 mb-1">
-            Tajuk Pengumuman <span class="text-rose-500">*</span>
+            Tajuk Hebahan <span class="text-rose-500">*</span>
           </label>
           <input
             id="ann-title-input"
@@ -449,13 +474,13 @@
 
         <div>
           <label for="ann-body-input" class="block text-xs font-semibold text-slate-700 mb-1">
-            Isi Kandungan Pengumuman <span class="text-rose-500">*</span>
+            Isi Kandungan Hebahan <span class="text-rose-500">*</span>
           </label>
           <textarea
             id="ann-body-input"
             rows="4"
             required
-            placeholder="Tulis maklumat lengkap pengumuman di sini..."
+            placeholder="Tulis maklumat lengkap hebahan di sini..."
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
           ></textarea>
         </div>
@@ -472,7 +497,7 @@
             type="submit"
             class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#0F2942] to-[#0D9488] hover:opacity-95 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
           >
-            Siarkan Pengumuman
+            Siarkan Hebahan
           </button>
         </div>
       </form>
@@ -497,7 +522,7 @@
       <div class="p-5 space-y-3 text-xs text-slate-600">
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <p class="font-bold text-slate-800">🤖 Pengguna Android (Chrome / Edge)</p>
-          <p>1. Buka pautan Vercel dan tunggu <strong>5 saat</strong>.</p>
+          <p>1. Buka alamat Vercel dan tunggu <strong>5 saat</strong>.</p>
           <p>2. Tekan ikon menu <strong>⋮</strong> di penjuru kanan atas pelayar.</p>
           <p>3. Pilih <strong>"Install app"</strong> *(bukan Create shortcut)* dan tekan <strong>Install</strong>.</p>
         </div>
@@ -525,7 +550,7 @@
       <div class="bg-gradient-to-r from-[#0F2942] to-[#0D9488] px-5 py-4 text-white flex items-center justify-between">
         <div>
           <h2 id="cat-modal-title" class="font-display font-bold text-base">Tambah Kategori Baharu</h2>
-          <p class="text-[11px] text-teal-100">Wujudkan kumpulan pautan baharu untuk sekolah</p>
+          <p class="text-[11px] text-teal-100">Wujudkan kumpulan sistem baharu untuk sekolah</p>
         </div>
         <button type="button" onclick="closeCategoryModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -577,12 +602,12 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL POPUP: SIMPAN LINK & KATA LALUAN (ADMIN SAHAJA) ==================== -->
+  <!-- ==================== MODAL POPUP: SIMPAN AKAUN & KATA LALUAN (ADMIN SAHAJA) ==================== -->
   <div id="credential-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="cred-modal-title">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up max-h-[90vh] flex flex-col">
       <div class="bg-gradient-to-r from-[#0F2942] to-[#164E63] px-5 py-4 text-white flex items-center justify-between">
         <div>
-          <h2 id="cred-modal-title" class="font-display font-bold text-base">Tambah Pautan &amp; Kata Laluan</h2>
+          <h2 id="cred-modal-title" class="font-display font-bold text-base">Tambah Akaun &amp; Kata Laluan</h2>
           <p class="text-[11px] text-teal-100">Simpanan peribadi Admin (terlindung daripada orang awam)</p>
         </div>
         <button type="button" onclick="closeCredentialModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
@@ -608,7 +633,7 @@
 
         <div>
           <label for="cred-url-input" class="block text-xs font-semibold text-slate-700 mb-1">
-            Pautan / URL (Pilihan)
+            Alamat URL (Pilihan)
           </label>
           <input
             id="cred-url-input"
@@ -704,7 +729,7 @@
     // Google Apps Script Web App Endpoint (Backend SMADATA)
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxDbfnRasZH9EH8waRG-cnKh21l1lwi8K-kDTZxrLLaY0g1KxEHkF1LBAiWS6Kgmw05Kg/exec';
 
-    // Permanent Admin Password
+    // Permanent Super Admin Password
     const ADMIN_PASSWORD = 'superadminsmadata';
     const STORAGE_KEYS = {
       ADMIN: 'smadata_osc_admin_v2',
@@ -724,6 +749,7 @@
       'https://drive.google.com/uc?export=view&id=1tVZ5RY3R7hdDIAvIZvITG0GZFEy4VnNi'
     ];
     let logoFallbackIndex = 0;
+    let activeSortableInstances = [];
 
     // Role Filter Pills
     const ROLE_FILTERS = [
@@ -743,9 +769,9 @@
       { id: 'dokumen', title: 'DOKUMEN & BORANG', icon: '📋', order: 5 }
     ];
 
-    // Default Links (Featuring 4 Requested Primary Links with Glossy 3D Icons)
+    // Default Items (Featuring 4 Requested Primary Shortcuts with Glossy 3D Icons)
     const DEFAULT_LINKS = [
-      // 4 Pautan Utama
+      // 4 Akses Pantas
       {
         id: 'utama-1',
         title: 'Kehadiran',
@@ -938,14 +964,14 @@
       }
     ];
 
-    // Default Announcements
+    // Default Announcements (Hebahan)
     const DEFAULT_ANNOUNCEMENTS = [
       {
         id: 'ann-1',
         title: 'Selamat Datang ke One Stop Center SMADATA',
         tag: 'Pentadbiran',
         date: 'Terkini',
-        body: 'Semua pautan rasmi sekolah kini dihimpunkan di satu tempat untuk memudahkan capaian pantas guru, murid, ibu bapa, dan PIBG.'
+        body: 'Semua aplikasi dan sistem rasmi sekolah kini dihimpunkan di satu tempat untuk memudahkan capaian pantas guru, murid, ibu bapa, dan PIBG.'
       },
       {
         id: 'ann-2',
@@ -994,7 +1020,7 @@
       { key: '3d:clock', label: 'Jadual Waktu 3D' },
       { key: '3d:school', label: 'Sekolah 3D' },
       { key: '3d:clipboard', label: 'Borang & Rekod 3D' },
-      { key: '3d:megaphone', label: 'Pengumuman 3D' },
+      { key: '3d:megaphone', label: 'Hebahan 3D' },
       { key: '3d:laptop', label: 'e-RPH / Sistem 3D' },
       { key: '3d:chart', label: 'Analisis Data 3D' },
       { key: '3d:shield', label: 'Keselamatan 3D' },
@@ -1005,7 +1031,7 @@
       { key: '3d:star', label: 'Utama 3D' },
 
       // 82 Classic Icons
-      { key: '🔗', label: 'Pautan Umum' },
+      { key: '🔗', label: 'Web / URL' },
       { key: '🌐', label: 'Laman Web' },
       { key: '🏫', label: 'Sekolah' },
       { key: '🏛️', label: 'Pentadbiran' },
@@ -1070,7 +1096,7 @@
       { key: '🛠️', label: 'Penyelenggaraan' },
       { key: '📦', label: 'Inventori / Aset' },
       { key: '🏷️', label: 'Label' },
-      { key: '📌', label: 'Pautan Penting' },
+      { key: '📌', label: 'Item Penting' },
       { key: '⭐', label: 'Kegemaran' },
       { key: '💡', label: 'Inovasi' },
       { key: '🚀', label: 'Transformasi' },
@@ -1218,7 +1244,7 @@
     }
 
     function getCategoryTitle(catId) {
-      if (catId === 'utama') return 'PAUTAN UTAMA';
+      if (catId === 'utama') return 'AKSES PANTAS';
       const found = state.categories.find((c) => c.id === catId);
       return found ? found.title : 'UMUM';
     }
@@ -1259,6 +1285,9 @@
         state.credentials = [];
         state.chatMessages = [];
       }
+
+      state.categories.sort((a, b) => Number(a.order || 99) - Number(b.order || 99));
+      state.links.sort((a, b) => Number(a.order || 99) - Number(b.order || 99));
     }
 
     function persistData() {
@@ -1395,7 +1424,7 @@
         return true;
       } catch (err) {
         state.syncStatus = 'error';
-        showToast('Disimpan di peranti (Gagal hantar ke Google Sheets).', 'info');
+        showToast('Susunan disimpan di peranti (Gagal hantar ke Google Sheets).', 'info');
         return false;
       }
     }
@@ -1409,20 +1438,18 @@
         window.location.hostname === 'localhost' ||
         window.location.hostname === '127.0.0.1';
 
-      // Register Service Worker on Vercel / HTTPS hosting
       if (isHostedHttp && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {
           // Safe fallback if sw.js is not present yet
         });
       }
 
-      // Fallback dynamic manifest if running in preview sandbox without ./manifest.json
       if (!isHostedHttp) {
         try {
           const manifestObj = {
             name: 'One Stop Center SMADATA',
             short_name: 'OSC SMADATA',
-            description: 'Portal Pautan & Sistem Sekolah SMADATA (PWA)',
+            description: 'Portal Pengurusan & Sistem Sekolah SMADATA (PWA)',
             start_url: '.',
             display: 'standalone',
             background_color: '#F1F5F9',
@@ -1526,21 +1553,16 @@
         targetUrl = 'https://' + targetUrl;
       }
 
-      // 1. Pautan AppSheet -> Buka terus aplikasi AppSheet di peranti
       if (isAppSheetUrl(targetUrl)) {
         openExternalTarget(targetUrl);
-        showToast('Membuka aplikasi AppSheet...', 'info');
         return;
       }
 
-      // 2. Pautan idMe & Portal KPM -> Buka di tab baharu
       if (isKpmOrIdmeLink(link, targetUrl)) {
         openExternalTarget(targetUrl);
-        showToast(`Membuka ${link.title} di tab baharu...`, 'info');
         return;
       }
 
-      // 3. Sistem luar lain -> Papar dalam iframe tanpa butang Keluar (navigasi asal dikekalkan)
       const viewer = document.getElementById('iframe-viewer');
       const iframe = document.getElementById('portal-iframe');
       const loader = document.getElementById('iframe-loader');
@@ -1572,6 +1594,136 @@
       if (iframe) iframe.src = 'about:blank';
       state.isIframeOpen = false;
       syncIframeBottomOffset();
+    }
+
+    /**
+     * ==================== SUPER ADMIN DRAG & DROP INITIALIZER ====================
+     */
+    function destroySortables() {
+      activeSortableInstances.forEach((inst) => {
+        try {
+          inst.destroy();
+        } catch (err) {
+          // Ignore destroy errors
+        }
+      });
+      activeSortableInstances = [];
+    }
+
+    function initAdminDragAndDrop() {
+      destroySortables();
+
+      // Hanya Super Admin sahaja boleh Drag & Drop
+      if (!state.isAdmin || typeof Sortable === 'undefined') return;
+
+      // 1. Drag & Drop Susunan Kotak Kategori (Tab Utama & Tab Kategori)
+      const categoryContainers = [
+        document.getElementById('category-cards-grid'),
+        document.getElementById('kategori-full-list')
+      ].filter(Boolean);
+
+      categoryContainers.forEach((containerEl) => {
+        const catSortable = Sortable.create(containerEl, {
+          animation: 180,
+          handle: '.cat-drag-handle',
+          draggable: '.draggable-category-card',
+          ghostClass: 'sortable-ghost',
+          chosenClass: 'sortable-chosen',
+          onEnd: function () {
+            const orderedIds = Array.from(containerEl.querySelectorAll('.draggable-category-card'))
+              .map((el) => el.getAttribute('data-cat-id'))
+              .filter(Boolean);
+
+            if (orderedIds.length === 0) return;
+
+            const newCategories = [];
+            orderedIds.forEach((id, idx) => {
+              const found = state.categories.find((c) => c.id === id);
+              if (found) {
+                found.order = idx + 1;
+                newCategories.push(found);
+              }
+            });
+
+            // Kekalkan mana-mana kategori tersembunyi jika ada
+            state.categories.forEach((c) => {
+              if (!orderedIds.includes(c.id)) {
+                c.order = newCategories.length + 1;
+                newCategories.push(c);
+              }
+            });
+
+            state.categories = newCategories;
+            persistData();
+            postToGoogleSheets('reorderAll', {
+              categories: state.categories,
+              links: state.links
+            });
+            showToast('Susunan kotak kategori dikemas kini!', 'success');
+          }
+        });
+        activeSortableInstances.push(catSortable);
+      });
+
+      // 2. Drag & Drop Susunan Setiap Item Sistem (Dalam Kategori Sama & Antara Kategori)
+      const linkContainers = document.querySelectorAll('.draggable-links-container');
+      linkContainers.forEach((listEl) => {
+        const linkSortable = Sortable.create(listEl, {
+          group: 'smadata-all-links',
+          animation: 180,
+          handle: '.link-drag-handle',
+          draggable: '.draggable-link-item',
+          ghostClass: 'sortable-ghost',
+          chosenClass: 'sortable-chosen',
+          onEnd: function () {
+            handleLinksOrderUpdated();
+          }
+        });
+        activeSortableInstances.push(linkSortable);
+      });
+    }
+
+    function handleLinksOrderUpdated() {
+      const linkContainers = document.querySelectorAll('.draggable-links-container');
+      if (!linkContainers.length) return;
+
+      const updatedLinkMap = new Map();
+      let runningOrder = 1;
+
+      linkContainers.forEach((container) => {
+        const targetCatId = container.getAttribute('data-cat-id');
+        if (!targetCatId) return;
+
+        const items = container.querySelectorAll('.draggable-link-item');
+        items.forEach((itemEl) => {
+          const linkId = itemEl.getAttribute('data-link-id');
+          const foundLink = state.links.find((l) => l.id === linkId);
+          if (foundLink) {
+            foundLink.category = targetCatId;
+            foundLink.order = runningOrder++;
+            updatedLinkMap.set(linkId, foundLink);
+          }
+        });
+      });
+
+      // Kekalkan item yang sedang ditapis oleh carian/peranan tanpa hilang
+      const mergedLinks = [];
+      updatedLinkMap.forEach((lnk) => mergedLinks.push(lnk));
+      state.links.forEach((lnk) => {
+        if (!updatedLinkMap.has(lnk.id)) {
+          lnk.order = runningOrder++;
+          mergedLinks.push(lnk);
+        }
+      });
+
+      state.links = mergedLinks;
+      persistData();
+      renderMainView();
+      postToGoogleSheets('reorderAll', {
+        categories: state.categories,
+        links: state.links
+      });
+      showToast('Susunan direktori berjaya dikemas kini!', 'success');
     }
 
     /**
@@ -1633,7 +1785,6 @@
 
       state.activeTab = tabName;
 
-      // Hide green header & role pills on Chat tab
       const headerEl = document.getElementById('main-header');
       const roleBarEl = document.getElementById('role-filter-bar');
       if (headerEl) {
@@ -1651,25 +1802,37 @@
         }
       }
 
-      // Update bottom navigation active state
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const isCurrent = btn.getAttribute('data-tab') === tabName;
+        const isCenterBtn = btn.classList.contains('nav-center-btn');
         const indicator = btn.querySelector('.nav-indicator');
-        const label = btn.querySelector('span:last-child');
+        const label = btn.querySelector('span:not(.nav-indicator)');
+
+        if (isCenterBtn) {
+          if (isCurrent) {
+            btn.classList.add('ring-2', 'ring-teal-300/60', 'scale-105');
+            btn.classList.remove('opacity-95');
+          } else {
+            btn.classList.remove('ring-2', 'ring-teal-300/60', 'scale-105');
+            btn.classList.add('opacity-95');
+          }
+          return;
+        }
+
         if (isCurrent) {
-          btn.classList.remove('text-slate-500');
-          btn.classList.add('text-[#0F2942]');
+          btn.classList.remove('text-white/85');
+          btn.classList.add('text-white');
           if (indicator) indicator.classList.remove('hidden');
           if (label) {
             label.classList.remove('font-medium');
-            label.classList.add('font-semibold');
+            label.classList.add('font-bold');
           }
         } else {
-          btn.classList.remove('text-[#0F2942]');
-          btn.classList.add('text-slate-500');
+          btn.classList.remove('text-white');
+          btn.classList.add('text-white/85');
           if (indicator) indicator.classList.add('hidden');
           if (label) {
-            label.classList.remove('font-semibold');
+            label.classList.remove('font-bold');
             label.classList.add('font-medium');
           }
         }
@@ -1680,1107 +1843,767 @@
     }
 
     /**
-     * ==================== MAIN VIEW DISPATCHER ====================
+     * ==================== UTILITI TAMBAHAN & PENAPISAN ====================
+     */
+    function safeJsArg(val) {
+      return String(val === null || val === undefined ? '' : val)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\r/g, '')
+        .replace(/\n/g, '');
+    }
+
+    function getFilteredLinks() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.links.filter((link) => {
+        const matchRole =
+          state.selectedRole === 'semua' ||
+          !link.role ||
+          link.role === 'semua' ||
+          link.role === state.selectedRole;
+
+        if (!matchRole) return false;
+        if (!q) return true;
+
+        const catTitle = getCategoryTitle(link.category).toLowerCase();
+        const roleLabel = getRoleLabel(link.role).toLowerCase();
+        return (
+          String(link.title || '').toLowerCase().includes(q) ||
+          String(link.subtitle || '').toLowerCase().includes(q) ||
+          String(link.url || '').toLowerCase().includes(q) ||
+          catTitle.includes(q) ||
+          roleLabel.includes(q)
+        );
+      });
+    }
+
+    function getSyncStatusBadgeHtml() {
+      if (state.syncStatus === 'syncing') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>Menyegerak...</span>`;
+      }
+      if (state.syncStatus === 'synced') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Disegerakkan${state.lastSyncedAt ? ' (' + escapeHtml(state.lastSyncedAt) + ')' : ''}</span>`;
+      }
+      if (state.syncStatus === 'error') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700"><span class="w-2 h-2 rounded-full bg-slate-500"></span>Mod Tempatan</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Sedia</span>`;
+    }
+
+    /**
+     * ==================== PENGHALA UTAMA PAPARAN (MAIN VIEW ROUTER) ====================
      */
     function renderMainView() {
       const main = document.getElementById('main-content');
       if (!main) return;
 
+      destroySortables();
+      syncAdminControls();
+
       switch (state.activeTab) {
         case 'utama':
-          main.innerHTML = renderUtamaTab();
+          main.innerHTML = renderHomeView();
+          initAdminDragAndDrop();
           break;
         case 'kategori':
-          main.innerHTML = renderKategoriTab();
+          main.innerHTML = renderKategoriView();
+          initAdminDragAndDrop();
           break;
         case 'bual':
-          main.innerHTML = renderBualTab();
+          main.innerHTML = renderChatView();
           break;
         case 'pengumuman':
-          main.innerHTML = renderPengumumanTab();
+          main.innerHTML = renderAnnouncementsView();
           break;
         case 'info':
-          main.innerHTML = renderInfoTab();
+          main.innerHTML = renderInfoView();
           break;
         default:
-          main.innerHTML = renderUtamaTab();
+          main.innerHTML = renderHomeView();
+          initAdminDragAndDrop();
+          break;
       }
     }
 
-    function filterLinksBySearchAndRole(linksList) {
-      const q = state.searchQuery.trim().toLowerCase();
-      return linksList.filter((link) => {
-        const matchesRole =
-          state.selectedRole === 'semua' ||
-          link.role === 'semua' ||
-          link.role === state.selectedRole;
-
-        const matchesSearch =
-          !q ||
-          String(link.title || '').toLowerCase().includes(q) ||
-          String(link.subtitle || '').toLowerCase().includes(q) ||
-          String(link.url || '').toLowerCase().includes(q);
-
-        return matchesRole && matchesSearch;
-      });
-    }
-
     /**
-     * TAB 1: UTAMA (4 Large Icon-Only Primary Links + Category Cards)
+     * ==================== PAPARAN 1: UTAMA ====================
      */
-    function renderUtamaTab() {
-      const filteredLinks = filterLinksBySearchAndRole(state.links);
-      const primaryLinks = filteredLinks.filter((l) => l.category === 'utama');
+    function renderHomeView() {
+      const filtered = getFilteredLinks();
+      const utamaLinks = filtered.filter((l) => l.category === 'utama');
+      const isFiltering = state.searchQuery.trim() !== '' || state.selectedRole !== 'semua';
 
-      const primaryHtml = `
-        <section>
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 class="font-display font-bold text-sm sm:text-base text-slate-800">
-              Pautan Utama
-            </h2>
-            ${
-              state.isAdmin
-                ? `<button type="button" onclick="openAddModal('utama')" class="text-xs font-semibold text-teal-700 hover:text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200/70 transition cursor-pointer">+ Tambah Utama</button>`
-                : `<span class="text-[11px] font-medium text-slate-400">${primaryLinks.length} pautan pantas</span>`
-            }
+      const adminNoticeHtml = state.isAdmin
+        ? `
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-sky-900">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="shrink-0 font-bold text-sky-700">⋮⋮</span>
+              <span class="truncate"><strong>Mod Super Admin:</strong> Seret ikon <strong>⋮⋮</strong> untuk susun kategori &amp; item.</span>
+            </div>
+            <button type="button" onclick="openCategoryModal()" class="shrink-0 bg-sky-600 hover:bg-sky-700 text-white font-semibold px-2.5 py-1 rounded-lg transition cursor-pointer">
+              + Kategori
+            </button>
           </div>
+        `
+        : '';
 
-          ${
-            primaryLinks.length === 0
-              ? `<div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200/80">Tiada pautan utama sepadan dengan tapisan semasa.</div>`
-              : `<div class="grid grid-cols-4 gap-2 sm:gap-3">
-                  ${primaryLinks
-                    .map(
-                      (link) => `
-                    <div class="relative group bg-white rounded-2xl p-2.5 sm:p-3.5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-teal-300 transition flex flex-col items-center text-center">
-                      ${
-                        state.isAdmin
-                          ? `<button
-                              type="button"
-                              onclick="event.stopPropagation(); openEditModal('${escapeHtml(link.id)}')"
-                              title="Sunting ${escapeHtml(link.title)}"
-                              aria-label="Sunting ${escapeHtml(link.title)}"
-                              class="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 flex items-center justify-center border border-slate-200/80 transition cursor-pointer z-10"
-                            >
-                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                              </svg>
-                            </button>`
-                          : ''
-                      }
-                      <button
-                        type="button"
-                        onclick="openLinkInIframe('${escapeHtml(link.id)}')"
-                        class="w-full flex flex-col items-center justify-center pt-1 cursor-pointer focus:outline-none"
-                      >
-                        <div class="mb-2 transform group-hover:scale-105 transition-transform">
-                          ${renderIconMarkup(link.icon, 'w-14 h-14 sm:w-16 sm:h-16 text-4xl sm:text-5xl')}
-                        </div>
-                        <span class="font-display font-bold text-[11px] sm:text-xs text-slate-800 leading-tight line-clamp-2">
-                          ${escapeHtml(link.title)}
-                        </span>
-                      </button>
-                    </div>
-                  `
-                    )
-                    .join('')}
-                </div>`
-          }
-        </section>
-      `;
-
-      const sortedCategories = [...state.categories].sort(
-        (a, b) => Number(a.order || 99) - Number(b.order || 99)
-      );
-
-      const categoryCardsHtml = sortedCategories
-        .map((cat) => {
-          const catLinks = filteredLinks.filter((l) => l.category === cat.id);
-          if (catLinks.length === 0 && !state.isAdmin) return '';
-
-          return `
-            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-xs flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-slate-100">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    ${renderIconMarkup(cat.icon, 'w-5 h-5 text-base')}
-                    <h3 class="font-display font-bold text-xs sm:text-[13px] text-[#0F2942] tracking-wide truncate">
-                      ${escapeHtml(cat.title)}
-                    </h3>
-                  </div>
-
-                  ${
-                    state.isAdmin
-                      ? `<div class="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onclick="openAddModal('${escapeHtml(cat.id)}')"
-                            title="Tambah Pautan dalam ${escapeHtml(cat.title)}"
-                            class="w-6 h-6 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold border border-teal-200/70 transition cursor-pointer"
-                          >+</button>
-                          <button
-                            type="button"
-                            onclick="confirmDeleteCategory('${escapeHtml(cat.id)}')"
-                            title="Padam Kategori ${escapeHtml(cat.title)}"
-                            class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center border border-rose-200/70 transition cursor-pointer"
-                          >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                          </button>
-                        </div>`
-                      : ''
-                  }
-                </div>
-
+      const utamaSectionHtml =
+        utamaLinks.length > 0 || state.isAdmin
+          ? `
+            <section class="space-y-2.5">
+              <div class="flex items-center justify-between px-0.5">
+                <h2 class="font-display font-extrabold text-xs tracking-wider uppercase text-[#0F2942] flex items-center gap-1.5">
+                  <span class="w-1.5 h-4 rounded-full bg-teal-600 inline-block"></span>
+                  Akses Pantas
+                </h2>
                 ${
-                  catLinks.length === 0
-                    ? `<p class="text-[11px] text-slate-400 italic py-2">Tiada pautan dalam kategori ini.</p>`
-                    : `<ul class="space-y-1.5">
-                        ${catLinks
-                          .map(
-                            (item) => `
-                          <li class="flex items-center justify-between gap-1.5 group rounded-xl hover:bg-slate-50 p-1 -mx-1 transition">
-                            <button
-                              type="button"
-                              onclick="openLinkInIframe('${escapeHtml(item.id)}')"
-                              class="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
-                            >
-                              ${renderIconMarkup(item.icon, 'w-5 h-5 text-base')}
-                              <span class="text-xs sm:text-[13px] font-medium text-slate-700 group-hover:text-teal-700 truncate">
-                                ${escapeHtml(item.title)}
-                              </span>
-                            </button>
-                            ${
-                              state.isAdmin
-                                ? `<button
-                                    type="button"
-                                    onclick="openEditModal('${escapeHtml(item.id)}')"
-                                    title="Sunting ${escapeHtml(item.title)}"
-                                    class="shrink-0 w-6 h-6 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-500 hover:text-amber-800 flex items-center justify-center transition cursor-pointer"
-                                  >
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                    </svg>
-                                  </button>`
-                                : ''
-                            }
-                          </li>
-                        `
-                          )
-                          .join('')}
-                      </ul>`
+                  state.isAdmin
+                    ? `<button type="button" onclick="openAddModal('utama')" class="text-[11px] font-semibold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1 rounded-lg transition cursor-pointer">+ Tambah</button>`
+                    : `<span class="text-[11px] text-slate-400 font-medium">${utamaLinks.length} aplikasi</span>`
                 }
               </div>
-            </div>
-          `;
+
+              <div id="utama-links-grid" data-cat-id="utama" class="draggable-links-container grid grid-cols-4 gap-2 sm:gap-3">
+                ${utamaLinks
+                  .map((link) => {
+                    const safeId = escapeHtml(safeJsArg(link.id));
+                    return `
+                      <div
+                        data-link-id="${escapeHtml(link.id)}"
+                        onclick="openLinkInIframe('${safeId}')"
+                        class="draggable-link-item group relative flex flex-col items-center text-center p-2 sm:p-2.5 rounded-2xl hover:bg-white hover:shadow-md active:scale-95 transition cursor-pointer"
+                      >
+                        ${
+                          state.isAdmin
+                            ? `
+                              <div class="w-full flex items-center justify-between mb-1 px-0.5">
+                                <span
+                                  class="link-drag-handle inline-flex items-center justify-center w-5 h-5 rounded-md bg-sky-100 text-sky-700 text-[11px] font-bold cursor-grab active:cursor-grabbing"
+                                  style="touch-action:none"
+                                  onclick="event.stopPropagation()"
+                                  title="Seret untuk susun"
+                                >⋮⋮</span>
+                                <div class="flex items-center gap-1">
+                                  <button type="button" onclick="event.stopPropagation(); openEditLinkModal('${safeId}')" title="Sunting" class="w-5 h-5 rounded-md bg-amber-100 text-amber-700 hover:bg-amber-200 flex items-center justify-center text-[10px] cursor-pointer">✏️</button>
+                                  <button type="button" onclick="event.stopPropagation(); confirmDeleteLink('${safeId}')" title="Padam" class="w-5 h-5 rounded-md bg-rose-100 text-rose-700 hover:bg-rose-200 flex items-center justify-center text-[10px] cursor-pointer">🗑️</button>
+                                </div>
+                              </div>
+                            `
+                            : ''
+                        }
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105">
+                          ${renderIconMarkup(link.icon, 'w-14 h-14 sm:w-16 sm:h-16 text-5xl')}
+                        </div>
+                        <p class="font-display font-bold text-[11px] sm:text-xs text-slate-800 leading-tight line-clamp-1">${escapeHtml(link.title)}</p>
+                        ${
+                          link.subtitle
+                            ? `<p class="text-[10px] text-slate-500 leading-tight line-clamp-1 mt-0.5">${escapeHtml(link.subtitle)}</p>`
+                            : ''
+                        }
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </section>
+          `
+          : '';
+
+      const categoriesToShow = state.categories.filter((cat) => {
+        if (state.isAdmin && !isFiltering) return true;
+        return filtered.some((l) => l.category === cat.id);
+      });
+
+      const categoryCardsHtml = categoriesToShow
+        .map((cat) => {
+          const catLinks = filtered.filter((l) => l.category === cat.id);
+          return renderCategoryCardHtml(cat, catLinks);
         })
         .join('');
 
-      const categoriesSectionHtml = `
-        <section>
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 class="font-display font-bold text-sm sm:text-base text-slate-800">
-              Kategori Pautan
+      const emptyStateHtml =
+        filtered.length === 0 && isFiltering
+          ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2.5 shadow-xs">
+              <div class="text-3xl">🔍</div>
+              <h3 class="font-display font-bold text-sm text-slate-800">Tiada sistem sepadan ditemui</h3>
+              <p class="text-xs text-slate-500">Cuba kata kunci carian lain atau tukar penapis peranan kepada <strong>Semua</strong>.</p>
+              <button type="button" onclick="clearSearch(); selectRole('semua');" class="mt-1 inline-flex items-center px-4 py-2 rounded-xl bg-[#0F2942] text-white text-xs font-semibold hover:bg-[#1B3B5A] transition cursor-pointer">
+                Set Semula Penapis
+              </button>
+            </div>
+          `
+          : '';
+
+      return `
+        ${adminNoticeHtml}
+        ${utamaSectionHtml}
+        <section class="space-y-3">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="font-display font-extrabold text-xs tracking-wider uppercase text-[#0F2942] flex items-center gap-1.5">
+              <span class="w-1.5 h-4 rounded-full bg-[#0F2942] inline-block"></span>
+              Direktori Sistem
             </h2>
+            <span class="text-[11px] text-slate-400 font-medium">${categoriesToShow.length} kategori</span>
+          </div>
+          <div id="category-cards-grid" class="space-y-3.5">
+            ${categoryCardsHtml}
+          </div>
+          ${emptyStateHtml}
+        </section>
+      `;
+    }
+
+    function renderCategoryCardHtml(cat, catLinks) {
+      const safeCatId = escapeHtml(safeJsArg(cat.id));
+      return `
+        <article data-cat-id="${escapeHtml(cat.id)}" class="draggable-category-card bg-white rounded-2xl border border-sky-300 shadow-xs overflow-hidden">
+          <!-- Header Biru Muda & Border Biru Nipis -->
+          <div class="bg-sky-100/90 border-b border-sky-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${
+                state.isAdmin
+                  ? `<span class="cat-drag-handle inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white/80 text-sky-700 border border-sky-200 text-xs font-bold cursor-grab active:cursor-grabbing shrink-0" style="touch-action:none" title="Seret untuk susun kategori">⋮⋮</span>`
+                  : ''
+              }
+              ${renderIconMarkup(cat.icon || '📁', 'w-5 h-5 text-base')}
+              <h3 class="font-display font-extrabold text-xs sm:text-[13px] tracking-wide text-[#0F2942] truncate">
+                ${escapeHtml(cat.title)}
+              </h3>
+              <span class="shrink-0 bg-white/80 text-sky-800 border border-sky-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                ${catLinks.length}
+              </span>
+            </div>
+
             ${
               state.isAdmin
-                ? `<button type="button" onclick="openCategoryModal()" class="text-xs font-semibold text-[#0F2942] hover:bg-slate-200/70 bg-white px-2.5 py-1 rounded-lg border border-slate-300 transition cursor-pointer">+ Kategori</button>`
+                ? `
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="openAddModal('${safeCatId}')" title="Tambah item ke kategori ini" class="bg-white hover:bg-teal-50 text-teal-700 border border-sky-200 text-[11px] font-semibold px-2 py-1 rounded-lg transition cursor-pointer">
+                      + Item
+                    </button>
+                    <button type="button" onclick="confirmDeleteCategory('${safeCatId}')" title="Padam kategori" class="bg-white hover:bg-rose-50 text-rose-600 border border-sky-200 w-7 h-7 rounded-lg flex items-center justify-center text-xs transition cursor-pointer">
+                      🗑️
+                    </button>
+                  </div>
+                `
                 : ''
             }
+          </div>
+
+          <div data-cat-id="${escapeHtml(cat.id)}" class="draggable-links-container divide-y divide-slate-100 min-h-[44px]">
+            ${
+              catLinks.length > 0
+                ? catLinks.map((link) => renderLinkItemRowHtml(link)).join('')
+                : `<p class="px-4 py-3 text-xs text-slate-400 italic text-center">Tiada item dalam kategori ini${state.isAdmin ? ' — seret item ke sini atau tekan + Item.' : '.'}</p>`
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    function renderLinkItemRowHtml(link) {
+      const safeId = escapeHtml(safeJsArg(link.id));
+
+      return `
+        <div
+          data-link-id="${escapeHtml(link.id)}"
+          onclick="openLinkInIframe('${safeId}')"
+          class="draggable-link-item group px-3.5 py-2.5 flex items-center justify-between gap-2.5 hover:bg-sky-50/50 active:bg-sky-50 transition cursor-pointer"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${
+              state.isAdmin
+                ? `<span class="link-drag-handle inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-500 hover:bg-sky-100 hover:text-sky-700 text-xs font-bold cursor-grab active:cursor-grabbing shrink-0" style="touch-action:none" onclick="event.stopPropagation()" title="Seret untuk susun atau pindah kategori">⋮⋮</span>`
+                : ''
+            }
+            <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              ${renderIconMarkup(link.icon, 'w-7 h-7 text-2xl')}
+            </div>
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-slate-800 truncate">${escapeHtml(link.title)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(link.subtitle || getRoleLabel(link.role))}</p>
+            </div>
           </div>
 
           ${
-            categoryCardsHtml.trim() === ''
-              ? `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200/80">Tiada pautan ditemui untuk carian "${escapeHtml(state.searchQuery)}".</div>`
-              : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  ${categoryCardsHtml}
-                </div>`
+            state.isAdmin
+              ? `
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="event.stopPropagation(); openEditLinkModal('${safeId}')" title="Sunting" class="w-8 h-8 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center text-xs transition cursor-pointer">
+                    ✏️
+                  </button>
+                  <button type="button" onclick="event.stopPropagation(); confirmDeleteLink('${safeId}')" title="Padam" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center text-xs transition cursor-pointer">
+                    🗑️
+                  </button>
+                </div>
+              `
+              : ''
           }
-        </section>
+        </div>
       `;
-
-      return primaryHtml + categoriesSectionHtml;
     }
 
     /**
-     * TAB 2: KATEGORI (Expanded Full List View per Category)
+     * ==================== PAPARAN 2: KATEGORI ====================
      */
-    function renderKategoriTab() {
-      const filteredLinks = filterLinksBySearchAndRole(state.links);
-      const allSections = [
-        { id: 'utama', title: 'PAUTAN UTAMA', icon: '3d:star' },
-        ...[...state.categories].sort((a, b) => Number(a.order || 99) - Number(b.order || 99))
-      ];
+    function renderKategoriView() {
+      const filtered = getFilteredLinks();
+      const utamaCat = { id: 'utama', title: 'AKSES PANTAS', icon: '3d:star' };
+      const allCats = [utamaCat, ...state.categories];
+
+      const listHtml = allCats
+        .map((cat) => {
+          const catLinks = filtered.filter((l) => l.category === cat.id);
+          if (!state.isAdmin && catLinks.length === 0) return '';
+
+          if (cat.id === 'utama') {
+            return `
+              <article class="bg-white rounded-2xl border border-sky-300 shadow-xs overflow-hidden">
+                <div class="bg-sky-100/90 border-b border-sky-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${renderIconMarkup(cat.icon, 'w-5 h-5 text-base')}
+                    <h3 class="font-display font-extrabold text-xs sm:text-[13px] tracking-wide text-[#0F2942] truncate">${escapeHtml(cat.title)}</h3>
+                    <span class="bg-white/80 text-sky-800 border border-sky-200 text-[10px] font-bold px-2 py-0.5 rounded-full">${catLinks.length}</span>
+                  </div>
+                  ${
+                    state.isAdmin
+                      ? `<button type="button" onclick="openAddModal('utama')" class="bg-white hover:bg-teal-50 text-teal-700 border border-sky-200 text-[11px] font-semibold px-2 py-1 rounded-lg transition cursor-pointer">+ Item</button>`
+                      : ''
+                  }
+                </div>
+                <div data-cat-id="utama" class="draggable-links-container divide-y divide-slate-100 min-h-[44px]">
+                  ${
+                    catLinks.length > 0
+                      ? catLinks.map((link) => renderLinkItemRowHtml(link)).join('')
+                      : `<p class="px-4 py-3 text-xs text-slate-400 italic text-center">Tiada item akses pantas.</p>`
+                  }
+                </div>
+              </article>
+            `;
+          }
+
+          return renderCategoryCardHtml(cat, catLinks);
+        })
+        .join('');
 
       return `
-        <section class="space-y-4">
-          <div class="flex items-center justify-between">
+        <section class="space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="font-display font-bold text-base text-slate-800">Semua Kategori Pautan</h2>
-              <p class="text-xs text-slate-500">Senarai penuh pautan mengikut bahagian sekolah</p>
+              <h2 class="font-display font-extrabold text-base text-[#0F2942]">Semua Kategori</h2>
+              <p class="text-xs text-slate-500">Semak &amp; capai kesemua direktori sistem SMADATA</p>
             </div>
             ${
               state.isAdmin
-                ? `<button type="button" onclick="openCategoryModal()" class="px-3 py-1.5 rounded-xl bg-[#0F2942] text-white text-xs font-semibold hover:bg-[#1B3B5A] transition cursor-pointer">+ Kategori</button>`
+                ? `
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openCategoryModal()" class="bg-[#0F2942] hover:bg-[#1B3B5A] text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">+ Kategori</button>
+                    <button type="button" onclick="openAddModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">+ Item</button>
+                  </div>
+                `
                 : ''
             }
           </div>
 
-          ${allSections
-            .map((sec) => {
-              const items = filteredLinks.filter((l) => l.category === sec.id);
-              if (items.length === 0 && !state.isAdmin) return '';
-              return `
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                  <div class="bg-slate-50/90 px-4 py-3 border-b border-slate-200/70 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                      ${renderIconMarkup(sec.icon, 'w-5 h-5 text-base')}
-                      <h3 class="font-display font-bold text-xs sm:text-sm text-[#0F2942]">${escapeHtml(sec.title)}</h3>
-                      <span class="text-[11px] font-semibold bg-slate-200/80 text-slate-600 px-2 py-0.5 rounded-full">${items.length}</span>
-                    </div>
-                    ${
-                      state.isAdmin
-                        ? `<div class="flex items-center gap-1.5">
-                            <button type="button" onclick="openAddModal('${escapeHtml(sec.id)}')" class="text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg border border-teal-200 transition cursor-pointer">+ Pautan</button>
-                            ${
-                              sec.id !== 'utama'
-                                ? `<button type="button" onclick="confirmDeleteCategory('${escapeHtml(sec.id)}')" title="Padam Kategori" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition cursor-pointer">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                  </button>`
-                                : ''
-                            }
-                          </div>`
-                        : ''
-                    }
-                  </div>
-
-                  <div class="divide-y divide-slate-100">
-                    ${
-                      items.length === 0
-                        ? `<p class="p-4 text-xs text-slate-400 italic">Tiada pautan dalam kategori ini.</p>`
-                        : items
-                            .map(
-                              (link) => `
-                          <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
-                            <button
-                              type="button"
-                              onclick="openLinkInIframe('${escapeHtml(link.id)}')"
-                              class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
-                            >
-                              ${renderIconMarkup(link.icon, 'w-9 h-9 text-2xl')}
-                              <div class="min-w-0">
-                                <p class="font-display font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeHtml(link.title)}</p>
-                                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(link.subtitle || getRoleLabel(link.role))}</p>
-                              </div>
-                            </button>
-                            <div class="flex items-center gap-2 shrink-0">
-                              <span class="hidden sm:inline-block text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
-                                ${escapeHtml(getRoleLabel(link.role))}
-                              </span>
-                              ${
-                                state.isAdmin
-                                  ? `<button
-                                      type="button"
-                                      onclick="openEditModal('${escapeHtml(link.id)}')"
-                                      title="Sunting Pautan"
-                                      class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 transition cursor-pointer"
-                                    >
-                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                      </svg>
-                                    </button>`
-                                  : `<span class="text-slate-300 text-sm">›</span>`
-                              }
-                            </div>
-                          </div>
-                        `
-                            )
-                            .join('')
-                    }
-                  </div>
-                </div>
-              `;
-            })
-            .join('')}
+          <div id="kategori-full-list" class="space-y-3.5">
+            ${
+              listHtml ||
+              `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Tiada item ditemui untuk penapis semasa.</div>`
+            }
+          </div>
         </section>
       `;
     }
 
     /**
-     * TAB 3: CHAT (No Green Header, Form on Top, Messages Below, Empty by Default)
+     * ==================== PAPARAN 3: CHAT (KOSONG + BORANG DI ATAS, TANPA HEADER) ====================
      */
-    function renderBualTab() {
-      return `
-        <section class="space-y-4">
-          <div class="flex items-center justify-between pt-1">
-            <div>
-              <h2 class="font-display font-bold text-lg text-[#0F2942]">Chat SMADATA</h2>
-              <p class="text-xs text-slate-500">Ruang pertanyaan &amp; perkongsian warga sekolah</p>
+    function renderChatView() {
+      const messagesHtml =
+        state.chatMessages.length === 0
+          ? `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-1.5">
+              <div class="text-3xl mb-1">💬</div>
+              <p class="font-display font-bold text-sm text-slate-700">Ruang Chat Masih Kosong</p>
+              <p class="text-xs text-slate-500">Gunakan borang di atas untuk menghantar mesej pertama kepada warga SMADATA.</p>
             </div>
-            <span class="text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/80 px-2.5 py-1 rounded-full">
-              ${state.chatMessages.length} Mesej
-            </span>
+          `
+          : state.chatMessages
+              .map((msg) => {
+                const safeId = escapeHtml(safeJsArg(msg.id));
+                const isAdminMsg = msg.isAdminMsg === true;
+                return `
+                  <div class="bg-white rounded-2xl border ${isAdminMsg ? 'border-teal-300 bg-teal-50/40' : 'border-slate-200'} p-3.5 shadow-xs space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2 flex-wrap min-w-0">
+                        <span class="font-display font-bold text-xs text-[#0F2942]">${escapeHtml(msg.sender)}</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          isAdminMsg
+                            ? 'bg-teal-600 text-white'
+                            : 'bg-slate-100 text-slate-600 border border-slate-200'
+                        }">${isAdminMsg ? 'Super Admin' : escapeHtml(msg.role || 'Warga Sekolah')}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-[10px] text-slate-400 font-medium">${escapeHtml(msg.time || '')}</span>
+                        ${
+                          state.isAdmin
+                            ? `<button type="button" onclick="confirmDeleteChatMessage('${safeId}')" title="Padam mesej" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 w-6 h-6 rounded-lg flex items-center justify-center text-xs transition cursor-pointer">🗑️</button>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">${escapeHtml(msg.text)}</p>
+                  </div>
+                `;
+              })
+              .join('');
+
+      return `
+        <section class="space-y-4 pt-1">
+          <!-- Tajuk Ringkas (Tiada Header Hijau) -->
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-extrabold text-lg text-[#0F2942]">Ruang Chat SMADATA</h2>
+              <p class="text-xs text-slate-500">Saluran perbincangan &amp; pertanyaan warga sekolah</p>
+            </div>
+            <button type="button" onclick="syncFromGoogleSheets(false)" title="Muat semula mesej" class="shrink-0 inline-flex items-center gap-1 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs transition cursor-pointer">
+              🔄 <span>Segar</span>
+            </button>
           </div>
 
-          <!-- Send Message Form (TOP) -->
-          <form onsubmit="submitChatMessage(event)" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+          <!-- Borang Penghantaran Mesej di Bahagian Atas -->
+          <form onsubmit="submitChatMessage(event)" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label for="chat-sender-name" class="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Nama Anda <span class="text-rose-500">*</span>
-                </label>
+                <label for="chat-sender-input" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Anda</label>
                 <input
-                  id="chat-sender-name"
+                  id="chat-sender-input"
                   type="text"
                   required
-                  value="${escapeHtml(state.chatSenderName)}"
-                  placeholder="Contoh: Cikgu Ahmad / Pn. Siti"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
+                  value="${escapeHtml(state.chatSenderName || (state.isAdmin ? 'Admin SMADATA' : ''))}"
+                  placeholder="Contoh: Cikgu Aina"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
                 />
               </div>
-
               <div>
-                <label for="chat-sender-role" class="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Peranan
-                </label>
+                <label for="chat-role-input" class="block text-[11px] font-semibold text-slate-600 mb-1">Peranan</label>
                 <select
-                  id="chat-sender-role"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-800 bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
+                  id="chat-role-input"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
                 >
-                  <option value="Guru & Staf" ${state.chatSenderRole === 'Guru & Staf' ? 'selected' : ''}>Guru &amp; Staf</option>
-                  <option value="Ibu Bapa" ${state.chatSenderRole === 'Ibu Bapa' ? 'selected' : ''}>Ibu Bapa</option>
+                  <option value="Guru &amp; Staf" ${state.chatSenderRole === 'Guru & Staf' ? 'selected' : ''}>Guru &amp; Staf</option>
                   <option value="Murid" ${state.chatSenderRole === 'Murid' ? 'selected' : ''}>Murid</option>
+                  <option value="Ibu Bapa" ${state.chatSenderRole === 'Ibu Bapa' ? 'selected' : ''}>Ibu Bapa</option>
                   <option value="PIBG" ${state.chatSenderRole === 'PIBG' ? 'selected' : ''}>PIBG</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label for="chat-message-input" class="block text-[11px] font-semibold text-slate-600 mb-1">
-                Mesej / Pertanyaan <span class="text-rose-500">*</span>
-              </label>
-              <div class="flex items-end gap-2">
-                <textarea
-                  id="chat-message-input"
-                  rows="2"
-                  required
-                  placeholder="Tulis mesej atau pertanyaan anda di sini..."
-                  class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
-                ></textarea>
-                <button
-                  type="submit"
-                  class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0F2942] to-[#0D9488] hover:opacity-95 active:scale-95 text-white text-xs font-bold shadow-sm transition cursor-pointer"
-                >
-                  <span>Hantar</span>
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                  </svg>
-                </button>
-              </div>
+              <label for="chat-text-input" class="block text-[11px] font-semibold text-slate-600 mb-1">Mesej</label>
+              <textarea
+                id="chat-text-input"
+                rows="2"
+                required
+                placeholder="Tulis mesej, makluman, atau pertanyaan di sini..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
+              ></textarea>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">${state.chatMessages.length} mesej tersimpan</span>
+              <button type="submit" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#0F2942] to-[#0D9488] hover:opacity-95 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-xs transition active:scale-95 cursor-pointer">
+                <span>Hantar Mesej</span>
+              </button>
             </div>
           </form>
 
-          <!-- Chat Messages Feed (BELOW) -->
-          <div id="chat-messages-box" class="space-y-2.5">
-            ${
-              state.chatMessages.length === 0
-                ? `<div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 space-y-1.5">
-                    <div class="text-3xl">💬</div>
-                    <p class="font-display font-bold text-sm text-slate-700">Tiada mesej lagi</p>
-                    <p class="text-xs text-slate-400">Mulakan perbualan menggunakan borang di atas.</p>
-                  </div>`
-                : state.chatMessages
-                    .map(
-                      (msg) => `
-                  <div class="bg-white rounded-2xl p-3.5 border ${
-                    msg.isAdminMsg ? 'border-teal-300 bg-teal-50/30' : 'border-slate-200/80'
-                  } shadow-xs space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <span class="font-display font-bold text-xs text-slate-800 truncate">
-                          ${escapeHtml(msg.sender)}
-                        </span>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                          msg.isAdminMsg
-                            ? 'bg-[#0F2942] text-white'
-                            : 'bg-slate-100 text-slate-600'
-                        }">
-                          ${msg.isAdminMsg ? 'Admin SMADATA' : escapeHtml(msg.role || 'Warga Sekolah')}
-                        </span>
-                      </div>
-                      <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-[10px] text-slate-400">${escapeHtml(msg.time || '')}</span>
-                        ${
-                          state.isAdmin
-                            ? `<button
-                                type="button"
-                                onclick="deleteChatMessage('${escapeHtml(msg.id)}')"
-                                title="Padam Mesej"
-                                class="text-slate-400 hover:text-rose-600 transition cursor-pointer"
-                              >
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                              </button>`
-                            : ''
-                        }
-                      </div>
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(msg.text)}</p>
-                  </div>
-                `
-                    )
-                    .join('')
-            }
+          <!-- Senarai Mesej -->
+          <div class="space-y-2.5">
+            ${messagesHtml}
           </div>
         </section>
       `;
     }
 
-    function submitChatMessage(event) {
-      event.preventDefault();
-      const nameInput = document.getElementById('chat-sender-name');
-      const roleSelect = document.getElementById('chat-sender-role');
-      const msgInput = document.getElementById('chat-message-input');
-
-      if (!nameInput || !msgInput) return;
-      const senderName = nameInput.value.trim();
-      const senderRole = roleSelect ? roleSelect.value : 'Guru & Staf';
-      const text = msgInput.value.trim();
-
-      if (!senderName || !text) return;
-
-      state.chatSenderName = senderName;
-      state.chatSenderRole = senderRole;
-
-      const now = new Date();
-      const hours = now.getHours();
-      const mins = String(now.getMinutes()).padStart(2, '0');
-      const period = hours >= 12 ? 'PM' : 'AM';
-      const displayHour = hours % 12 === 0 ? 12 : hours % 12;
-      const timeStr = `${String(displayHour).padStart(2, '0')}:${mins} ${period}`;
-
-      const newMsg = {
-        id: 'msg-' + Date.now(),
-        sender: senderName,
-        role: senderRole,
-        isAdminMsg: state.isAdmin,
-        time: timeStr,
-        text
-      };
-
-      state.chatMessages.unshift(newMsg);
-
-      persistData();
-      renderMainView();
-      postToGoogleSheets('addChat', { data: newMsg });
-
-      const chatBox = document.getElementById('chat-messages-box');
-      if (chatBox) {
-        chatBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-      showToast('Mesej berjaya dihantar!', 'success');
-    }
-
-    function deleteChatMessage(msgId) {
-      if (!state.isAdmin) return;
-      state.chatMessages = state.chatMessages.filter((m) => m.id !== msgId);
-      persistData();
-      renderMainView();
-      postToGoogleSheets('deleteChat', { id: msgId });
-      showToast('Mesej telah dipadam.', 'info');
-    }
-
     /**
-     * TAB 4: PENGUMUMAN (With Tambah Pengumuman Button)
+     * ==================== PAPARAN 4: HEBAHAN ====================
      */
-    function renderPengumumanTab() {
+    function renderAnnouncementsView() {
+      const listHtml =
+        state.announcements.length === 0
+          ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-1">
+              <div class="text-3xl mb-1">📢</div>
+              <p class="font-display font-bold text-sm text-slate-700">Tiada hebahan buat masa ini</p>
+              <p class="text-xs text-slate-500">Hebahan rasmi sekolah akan dipaparkan di sini.</p>
+            </div>
+          `
+          : state.announcements
+              .map((ann) => {
+                const safeId = escapeHtml(safeJsArg(ann.id));
+                return `
+                  <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-sky-50 text-sky-800 border border-sky-200">
+                          ${escapeHtml(ann.tag || 'Hebahan')}
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-400">${escapeHtml(ann.date || 'Terkini')}</span>
+                      </div>
+                      ${
+                        state.isAdmin
+                          ? `<button type="button" onclick="confirmDeleteAnnouncement('${safeId}')" title="Padam hebahan" class="text-rose-500 hover:bg-rose-50 w-7 h-7 rounded-lg flex items-center justify-center text-xs transition cursor-pointer">🗑️</button>`
+                          : ''
+                      }
+                    </div>
+                    <h3 class="font-display font-bold text-sm sm:text-base text-[#0F2942] leading-snug">${escapeHtml(ann.title)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(ann.body)}</p>
+                  </article>
+                `;
+              })
+              .join('');
+
       return `
-        <section class="space-y-4">
+        <section class="space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="font-display font-bold text-base text-slate-800">Pengumuman &amp; Hebahan</h2>
-              <p class="text-xs text-slate-500">Info rasmi terkini SMADATA</p>
+              <h2 class="font-display font-extrabold text-base text-[#0F2942]">Hebahan Rasmi</h2>
+              <p class="text-xs text-slate-500">Makluman &amp; berita terkini warga SMADATA</p>
             </div>
-            <button
-              type="button"
-              onclick="openAnnouncementModal()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0F2942] to-[#0D9488] hover:opacity-95 active:scale-95 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Tambah Pengumuman</span>
-            </button>
+            ${
+              state.isAdmin
+                ? `<button type="button" onclick="openAnnouncementModal()" class="shrink-0 bg-gradient-to-r from-[#0F2942] to-[#0D9488] hover:opacity-95 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">+ Hebahan</button>`
+                : ''
+            }
           </div>
 
           <div class="space-y-3">
-            ${
-              state.announcements.length === 0
-                ? `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200/80">Belum ada pengumuman disiarkan.</div>`
-                : state.announcements
-                    .map(
-                      (ann) => `
-                  <article class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/70">
-                        ${escapeHtml(ann.tag || 'Hebahan')}
-                      </span>
-                      <span class="text-[11px] font-medium text-slate-400">${escapeHtml(ann.date || 'Terkini')}</span>
-                    </div>
-                    <h3 class="font-display font-bold text-sm sm:text-base text-slate-800 leading-snug">
-                      ${escapeHtml(ann.title)}
-                    </h3>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                      ${escapeHtml(ann.body)}
-                    </p>
-                  </article>
-                `
-                    )
-                    .join('')
-            }
+            ${listHtml}
           </div>
         </section>
       `;
     }
 
-    function openAnnouncementModal() {
-      const modal = document.getElementById('announcement-modal');
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeAnnouncementModal() {
-      const modal = document.getElementById('announcement-modal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function saveAnnouncementForm(event) {
-      event.preventDefault();
-      const titleEl = document.getElementById('ann-title-input');
-      const tagEl = document.getElementById('ann-tag-input');
-      const dateEl = document.getElementById('ann-date-input');
-      const bodyEl = document.getElementById('ann-body-input');
-
-      if (!titleEl || !bodyEl) return;
-      const title = titleEl.value.trim();
-      const tag = tagEl ? tagEl.value : 'Pentadbiran';
-      const date = dateEl && dateEl.value.trim() ? dateEl.value.trim() : 'Hari Ini';
-      const body = bodyEl.value.trim();
-
-      if (!title || !body) return;
-
-      const newAnn = {
-        id: 'ann-' + Date.now(),
-        title,
-        tag,
-        date,
-        body
-      };
-
-      state.announcements.unshift(newAnn);
-
-      titleEl.value = '';
-      bodyEl.value = '';
-
-      persistData();
-      closeAnnouncementModal();
-      renderMainView();
-      postToGoogleSheets('addAnnouncement', { data: newAnn });
-      showToast('Pengumuman baharu berjaya disiarkan!', 'success');
-    }
-
     /**
-     * TAB 5: MENU / INFO + PASANG PWA + LOGO SEKOLAH + ADMIN LOGIN + ADMIN-ONLY PASSWORD VAULT
+     * ==================== PAPARAN 5: MENU ====================
      */
-    function renderInfoTab() {
-      const logoSrc = LOGO_SOURCES[Math.min(logoFallbackIndex, LOGO_SOURCES.length - 1)];
-
-      const adminVaultHtml = state.isAdmin
+    function renderInfoView() {
+      const credentialsSectionHtml = state.isAdmin
         ? `
-          <div class="bg-white rounded-2xl border-2 border-amber-300/80 shadow-sm overflow-hidden">
-            <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-4 py-3.5 border-b border-amber-200/80 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm font-bold shadow-xs">🔐</span>
-                <div>
-                  <h3 class="font-display font-bold text-xs sm:text-sm text-slate-900">Senarai Link &amp; Kata Laluan (Sulit Admin)</h3>
-                  <p class="text-[11px] text-amber-800">Hanya dipaparkan kepada Admin yang telah log masuk</p>
-                </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-sm text-[#0F2942]">🔐 Akaun &amp; Kata Laluan</h3>
+                <p class="text-[11px] text-slate-500">Simpanan sulit khusus Super Admin</p>
               </div>
-              <button
-                type="button"
-                onclick="openCredentialModal()"
-                class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#0F2942] hover:bg-[#1B3B5A] text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-              >
-                <span>+ Tambah</span>
-              </button>
+              <button type="button" onclick="openCredentialModal()" class="shrink-0 bg-[#0F2942] hover:bg-[#1B3B5A] text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer">+ Tambah</button>
             </div>
 
-            <div class="p-3.5 space-y-2.5">
-              ${
-                state.credentials.length === 0
-                  ? `<div class="text-center py-6 px-3 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-                      <p class="text-xs font-semibold text-slate-600">Tiada simpanan kata laluan lagi.</p>
-                      <p class="text-[11px] text-slate-400 mt-0.5">Tekan butang "+ Tambah" untuk menyimpan pautan &amp; kata laluan penting anda.</p>
-                    </div>`
-                  : state.credentials
+            ${
+              state.credentials.length === 0
+                ? `<p class="text-xs text-slate-400 italic py-2 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">Tiada rekod kata laluan disimpan lagi.</p>`
+                : `<div class="space-y-2">
+                    ${state.credentials
                       .map((cred) => {
+                        const safeId = escapeHtml(safeJsArg(cred.id));
                         const isVisible = Boolean(state.visiblePasswords[cred.id]);
-                        const maskedPass = '•'.repeat(Math.min(Math.max(String(cred.password || '').length, 8), 14));
                         return `
-                          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+                          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                             <div class="flex items-start justify-between gap-2">
                               <div class="min-w-0">
-                                <p class="font-display font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeHtml(cred.title)}</p>
+                                <p class="font-bold text-xs text-slate-800 truncate">${escapeHtml(cred.title)}</p>
                                 ${
                                   cred.url
-                                    ? `<p class="text-[11px] font-mono text-teal-700 truncate">${escapeHtml(cred.url)}</p>`
+                                    ? `<a href="${escapeHtml(cred.url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-mono text-teal-700 hover:underline break-all">${escapeHtml(cred.url)}</a>`
                                     : ''
                                 }
                               </div>
-                              <button
-                                type="button"
-                                onclick="confirmDeleteCredential('${escapeHtml(cred.id)}')"
-                                title="Padam Rekod"
-                                class="shrink-0 p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 transition cursor-pointer"
-                              >
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                              </button>
+                              <button type="button" onclick="confirmDeleteCredential('${safeId}')" title="Padam rekod" class="text-rose-500 hover:bg-rose-100 w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0 transition cursor-pointer">🗑️</button>
                             </div>
-
                             ${
                               cred.username
-                                ? `<div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80 text-xs">
-                                    <span class="text-slate-500 shrink-0">ID:</span>
-                                    <span class="font-mono text-slate-800 truncate flex-1">${escapeHtml(cred.username)}</span>
-                                    <button
-                                      type="button"
-                                      onclick="copyTextToClipboard('${escapeHtml(cred.username)}', 'ID pengguna disalin!')"
-                                      class="text-[11px] font-semibold text-slate-600 hover:text-teal-700 px-1.5 py-0.5 rounded bg-slate-100 cursor-pointer"
-                                    >Copy</button>
-                                  </div>`
+                                ? `<div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                                     <span class="text-[11px] text-slate-700 truncate">ID: <strong>${escapeHtml(cred.username)}</strong></span>
+                                     <button type="button" onclick="copyCredentialUsername('${safeId}')" class="text-[10px] font-semibold text-teal-700 hover:text-teal-800 shrink-0 cursor-pointer">Salin</button>
+                                   </div>`
                                 : ''
                             }
-
-                            <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80 text-xs">
-                              <span class="text-slate-500 shrink-0">Pass:</span>
-                              <span class="font-mono font-semibold text-slate-900 truncate flex-1">
-                                ${isVisible ? escapeHtml(cred.password) : maskedPass}
-                              </span>
-                              <div class="flex items-center gap-1 shrink-0">
-                                <button
-                                  type="button"
-                                  onclick="toggleCredentialVisibility('${escapeHtml(cred.id)}')"
-                                  class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 px-2 py-0.5 rounded bg-slate-100 cursor-pointer"
-                                >
-                                  ${isVisible ? 'Tutup' : 'Lihat'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onclick="copyCredentialPassword('${escapeHtml(cred.id)}')"
-                                  class="text-[11px] font-bold text-white bg-teal-600 hover:bg-teal-700 px-2 py-0.5 rounded transition cursor-pointer"
-                                >
-                                  Copy
-                                </button>
+                            <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                              <span class="text-[11px] font-mono text-slate-800 truncate">${isVisible ? escapeHtml(cred.password) : '••••••••••'}</span>
+                              <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="togglePasswordVisibility('${safeId}')" class="text-[10px] font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">${isVisible ? 'Sorok' : 'Papar'}</button>
+                                <button type="button" onclick="copyCredentialPassword('${safeId}')" class="text-[10px] font-semibold text-teal-700 hover:text-teal-800 cursor-pointer">Salin</button>
                               </div>
                             </div>
                           </div>
                         `;
                       })
-                      .join('')
-              }
-            </div>
+                      .join('')}
+                  </div>`
+            }
           </div>
         `
         : '';
 
-      return `
-        <section class="space-y-4">
-          <!-- Install PWA Card (Moved into Menu / Info) -->
-          <div class="bg-gradient-to-r from-[#0F2942] to-[#0D9488] rounded-2xl p-4 text-white shadow-sm flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="font-display font-bold text-sm">Pasang Aplikasi (PWA)</p>
-              <p class="text-[11px] text-teal-100 mt-0.5">Buka skrin penuh tanpa bar URL terus dari telefon anda</p>
-            </div>
-            <button
-              type="button"
-              onclick="handleInstallPwaClick()"
-              class="shrink-0 px-3.5 py-2 rounded-xl bg-white text-[#0F2942] hover:bg-teal-50 text-xs font-bold shadow-xs transition cursor-pointer"
-            >
-              Pasang PWA
-            </button>
-          </div>
-
-          <!-- School Identity Card with Official Logo -->
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center gap-3.5">
-            <div class="w-16 h-16 rounded-2xl bg-slate-50 p-1.5 border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
-              <img
-                src="${escapeHtml(logoSrc)}"
-                alt="Logo Rasmi SMADATA"
-                class="w-full h-full object-contain rounded-xl"
-                onerror="handleLogoFallback(this)"
-              />
-            </div>
-            <div class="min-w-0">
-              <h2 class="font-display font-extrabold text-sm sm:text-base text-[#0F2942]">
-                ONE STOP CENTER SMADATA
-              </h2>
-              <p class="text-xs text-slate-500 mt-0.5">
-                Hab Digital Bersepadu Guru, Murid, Ibu Bapa &amp; PIBG
-              </p>
-              <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/70">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                PWA Aktif &amp; Mesra Mudah Alih
-              </span>
-            </div>
-          </div>
-
-          <!-- Menu & Sync Options -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden">
-            <button type="button" onclick="openPwaModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
-              <div>
-                <p class="text-xs sm:text-sm font-semibold text-slate-800">📲 Panduan Pasang Aplikasi (PWA)</p>
-                <p class="text-[11px] text-slate-500">Cara pasang aplikasi penuh tanpa bar URL di Android &amp; iPhone</p>
-              </div>
-              <span class="text-slate-400">›</span>
-            </button>
-
-            <button type="button" onclick="syncFromGoogleSheets(false)" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
-              <div>
-                <p class="text-xs sm:text-sm font-semibold text-slate-800">🔄 Segerak Data (Google Sheets)</p>
-                <p class="text-[11px] text-slate-500">
-                  ${
-                    state.syncStatus === 'syncing'
-                      ? 'Sedang menyegerakkan data dengan awan...'
-                      : state.lastSyncedAt
-                      ? `Tersambung • Kemas kini terakhir: ${escapeHtml(state.lastSyncedAt)}`
-                      : 'Tarik kemas kini pautan, pengumuman & chat terkini'
-                  }
-                </p>
-              </div>
-              <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200/70 shrink-0">
-                ${state.syncStatus === 'syncing' ? 'Memuat...' : 'Segerak'}
-              </span>
-            </button>
-
-            <button type="button" onclick="exportLinksJson()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
-              <div>
-                <p class="text-xs sm:text-sm font-semibold text-slate-800">📋 Salin Senarai Pautan (Sandaran)</p>
-                <p class="text-[11px] text-slate-500">Salin semua data pautan sekolah ke papan keratan</p>
-              </div>
-              <span class="text-slate-400">›</span>
-            </button>
-          </div>
-
-          <!-- Admin Access Box -->
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+      const adminCardHtml = state.isAdmin
+        ? `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl ${
-                  state.isAdmin ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'
-                } flex items-center justify-center font-bold">
-                  ${state.isAdmin ? '🔓' : '🔒'}
-                </div>
-                <div>
-                  <h3 class="font-display font-bold text-xs sm:text-sm text-slate-800">
-                    ${state.isAdmin ? 'Mod Pentadbir (Admin Aktif)' : 'Akses Pentadbir (Admin)'}
-                  </h3>
-                  <p class="text-[11px] text-slate-500">
-                    ${
-                      state.isAdmin
-                        ? 'Ikon sunting (Edit) & pengurusan kategori sedang diaktifkan.'
-                        : 'Log masuk untuk menyunting pautan, kategori & simpanan kata laluan.'
-                    }
-                  </p>
-                </div>
+              <div>
+                <p class="font-display font-bold text-sm text-emerald-900">✅ Mod Super Admin Aktif</p>
+                <p class="text-[11px] text-emerald-700">Anda boleh sunting, tambah, padam &amp; Drag &amp; Drop susunan.</p>
               </div>
-
-              ${
-                state.isAdmin
-                  ? `<button
-                      type="button"
-                      onclick="handleAdminLogout()"
-                      class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer"
-                    >
-                      Log Keluar
-                    </button>`
-                  : `<button
-                      type="button"
-                      onclick="toggleAdminLoginBox()"
-                      class="shrink-0 px-3.5 py-2 rounded-xl bg-[#0F2942] hover:bg-[#1B3B5A] text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-                    >
-                      Log Masuk Admin
-                    </button>`
-              }
+              <button type="button" onclick="handleAdminLogout()" class="shrink-0 bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                Log Keluar
+              </button>
             </div>
-
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="openAddModal()" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[11px] font-semibold py-2 px-2 rounded-xl transition cursor-pointer">+ Item</button>
+              <button type="button" onclick="openCategoryModal()" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[11px] font-semibold py-2 px-2 rounded-xl transition cursor-pointer">+ Kategori</button>
+              <button type="button" onclick="openAnnouncementModal()" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[11px] font-semibold py-2 px-2 rounded-xl transition cursor-pointer">+ Hebahan</button>
+            </div>
+          </div>
+        `
+        : `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-sm text-[#0F2942]">🛡️ Akses Super Admin</h3>
+                <p class="text-[11px] text-slate-500">Log masuk untuk mengurus direktori, kategori &amp; kata laluan</p>
+              </div>
+              <button type="button" onclick="toggleAdminLoginBox()" class="shrink-0 bg-[#0F2942] hover:bg-[#1B3B5A] text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                ${state.showAdminLoginBox ? 'Tutup' : 'Log Masuk'}
+              </button>
+            </div>
             ${
-              !state.isAdmin && state.showAdminLoginBox
-                ? `<form onsubmit="handleAdminLogin(event)" class="pt-2 border-t border-slate-100 flex items-center gap-2">
+              state.showAdminLoginBox
+                ? `
+                  <form onsubmit="handleAdminLogin(event)" class="pt-2 border-t border-slate-100 flex items-center gap-2">
                     <input
                       id="admin-password-input"
                       type="password"
                       required
-                      placeholder="Masukkan kata laluan admin..."
-                      class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
+                      placeholder="Masukkan kata laluan Admin..."
+                      class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
                     />
-                    <button
-                      type="submit"
-                      class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer"
-                    >
-                      Sahkan
+                    <button type="submit" class="shrink-0 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
+                      Masuk
                     </button>
-                  </form>`
+                  </form>
+                `
                 : ''
             }
           </div>
+        `;
 
-          <!-- Admin-Only Password Vault (Bottom of Menu / Info, Completely Hidden from Public) -->
-          ${adminVaultHtml}
+      return `
+        <section class="space-y-3.5">
+          <div>
+            <h2 class="font-display font-extrabold text-base text-[#0F2942]">Menu</h2>
+            <p class="text-xs text-slate-500">Tetapan aplikasi, segerak data &amp; akses pentadbiran</p>
+          </div>
+
+          <!-- Ringkasan Statistik Portal -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 text-center shadow-xs">
+              <p class="font-display font-extrabold text-lg text-[#0F2942]">${state.categories.length}</p>
+              <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Kategori</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 text-center shadow-xs">
+              <p class="font-display font-extrabold text-lg text-teal-600">${state.links.length}</p>
+              <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Sistem</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 text-center shadow-xs">
+              <p class="font-display font-extrabold text-lg text-sky-600">${state.announcements.length}</p>
+              <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Hebahan</p>
+            </div>
+          </div>
+
+          <!-- Segerak Data Google Sheets -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-sm text-[#0F2942]">Segerak Data Google Sheets</h3>
+                <p class="text-[11px] text-slate-500">Kemas kini direktori, chat &amp; hebahan terkini</p>
+              </div>
+              ${getSyncStatusBadgeHtml()}
+            </div>
+            <button type="button" onclick="syncFromGoogleSheets(false)" class="w-full py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-semibold transition cursor-pointer">
+              🔄 Segerak Data (Google Sheets)
+            </button>
+          </div>
+
+          <!-- Pasang PWA -->
+          <div class="bg-gradient-to-br from-[#0F2942] to-[#0D9488] rounded-2xl p-4 text-white shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-sm">Pasang Aplikasi (PWA)</h3>
+              <p class="text-[11px] text-teal-100">Akses pantas skrin penuh terus dari telefon anda.</p>
+            </div>
+            <button type="button" onclick="handleInstallPwaClick()" class="shrink-0 bg-white text-[#0F2942] hover:bg-teal-50 text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
+              Pasang
+            </button>
+          </div>
+
+          ${adminCardHtml}
+          ${credentialsSectionHtml}
+
+          <div class="text-center text-[11px] text-slate-400 pt-1">
+            One Stop Center SMADATA &bull; Portal Pengurusan &amp; Sistem Sekolah
+          </div>
         </section>
       `;
     }
 
     /**
-     * ==================== CATEGORY ADD / DELETE LOGIC (ADMIN) ====================
-     */
-    function openCategoryModal() {
-      if (!state.isAdmin) return;
-      const grid = document.getElementById('cat-emoji-grid');
-      const hiddenInput = document.getElementById('cat-icon-input');
-      if (hiddenInput) hiddenInput.value = '📁';
-
-      if (grid) {
-        grid.innerHTML = CATEGORY_ICONS.map(
-          (ic) => `
-          <button
-            type="button"
-            onclick="selectCategoryIcon('${ic}')"
-            class="cat-icon-btn h-9 rounded-lg flex items-center justify-center text-lg border ${
-              ic === '📁' ? 'bg-teal-50 border-teal-500' : 'bg-white border-transparent hover:border-slate-300'
-            } cursor-pointer"
-          >${ic}</button>
-        `
-        ).join('');
-      }
-
-      const modal = document.getElementById('category-modal');
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeCategoryModal() {
-      const modal = document.getElementById('category-modal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function selectCategoryIcon(icon) {
-      const hiddenInput = document.getElementById('cat-icon-input');
-      if (hiddenInput) hiddenInput.value = icon;
-      document.querySelectorAll('.cat-icon-btn').forEach((btn) => {
-        if (btn.textContent.trim() === icon) {
-          btn.classList.add('bg-teal-50', 'border-teal-500');
-          btn.classList.remove('bg-white', 'border-transparent');
-        } else {
-          btn.classList.remove('bg-teal-50', 'border-teal-500');
-          btn.classList.add('bg-white', 'border-transparent');
-        }
-      });
-    }
-
-    function saveCategoryForm(event) {
-      event.preventDefault();
-      if (!state.isAdmin) return;
-
-      const titleInput = document.getElementById('cat-title-input');
-      const iconInput = document.getElementById('cat-icon-input');
-      if (!titleInput) return;
-
-      const rawTitle = titleInput.value.trim();
-      const icon = iconInput ? iconInput.value : '📁';
-      if (!rawTitle) return;
-
-      const newCategory = {
-        id: 'cat-' + Date.now(),
-        title: rawTitle.toUpperCase(),
-        icon,
-        order: state.categories.length + 1
-      };
-
-      state.categories.push(newCategory);
-      titleInput.value = '';
-      persistData();
-      closeCategoryModal();
-      renderMainView();
-      postToGoogleSheets('saveCategory', { data: newCategory });
-      showToast(`Kategori "${newCategory.title}" berjaya ditambah!`, 'success');
-    }
-
-    function confirmDeleteCategory(catId) {
-      if (!state.isAdmin) return;
-      const cat = state.categories.find((c) => c.id === catId);
-      if (!cat) return;
-
-      const linkedCount = state.links.filter((l) => l.category === catId).length;
-      const msg =
-        linkedCount > 0
-          ? `Adakah anda pasti mahu memadam kategori "${cat.title}" beserta ${linkedCount} pautan di dalamnya?`
-          : `Adakah anda pasti mahu memadam kategori "${cat.title}"?`;
-
-      openConfirmModal(msg, () => {
-        state.categories = state.categories.filter((c) => c.id !== catId);
-        state.links = state.links.filter((l) => l.category !== catId);
-        persistData();
-        renderMainView();
-        postToGoogleSheets('deleteCategory', { id: catId });
-        showToast(`Kategori "${cat.title}" telah dipadam.`, 'info');
-      });
-    }
-
-    /**
-     * ==================== ADMIN CREDENTIAL VAULT LOGIC ====================
-     */
-    function openCredentialModal() {
-      if (!state.isAdmin) return;
-      const modal = document.getElementById('credential-modal');
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeCredentialModal() {
-      const modal = document.getElementById('credential-modal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function saveCredentialForm(event) {
-      event.preventDefault();
-      if (!state.isAdmin) return;
-
-      const titleEl = document.getElementById('cred-title-input');
-      const urlEl = document.getElementById('cred-url-input');
-      const userEl = document.getElementById('cred-username-input');
-      const passEl = document.getElementById('cred-password-input');
-
-      if (!titleEl || !passEl) return;
-      const title = titleEl.value.trim();
-      const url = urlEl ? urlEl.value.trim() : '';
-      const username = userEl ? userEl.value.trim() : '';
-      const password = passEl.value.trim();
-
-      if (!title || !password) return;
-
-      const newCred = {
-        id: 'cred-' + Date.now(),
-        title,
-        url,
-        username,
-        password
-      };
-
-      state.credentials.unshift(newCred);
-
-      titleEl.value = '';
-      if (urlEl) urlEl.value = '';
-      if (userEl) userEl.value = '';
-      passEl.value = '';
-
-      persistData();
-      closeCredentialModal();
-      renderMainView();
-      postToGoogleSheets('saveCredential', { data: newCred });
-      showToast(`Kata laluan untuk "${title}" berjaya disimpan!`, 'success');
-    }
-
-    function toggleCredentialVisibility(credId) {
-      if (!state.isAdmin) return;
-      state.visiblePasswords[credId] = !state.visiblePasswords[credId];
-      renderMainView();
-    }
-
-    function copyCredentialPassword(credId) {
-      if (!state.isAdmin) return;
-      const cred = state.credentials.find((c) => c.id === credId);
-      if (!cred) return;
-      copyTextToClipboard(cred.password, `Kata laluan "${cred.title}" berjaya disalin!`);
-    }
-
-    function confirmDeleteCredential(credId) {
-      if (!state.isAdmin) return;
-      const cred = state.credentials.find((c) => c.id === credId);
-      if (!cred) return;
-
-      openConfirmModal(
-        `Padam simpanan pautan & kata laluan untuk "${cred.title}"?`,
-        () => {
-          state.credentials = state.credentials.filter((c) => c.id !== credId);
-          delete state.visiblePasswords[credId];
-          persistData();
-          renderMainView();
-          postToGoogleSheets('deleteCredential', { id: credId });
-          showToast(`Rekod "${cred.title}" telah dipadam.`, 'info');
-        }
-      );
-    }
-
-    /**
-     * ==================== CUSTOM CONFIRMATION MODAL (NO window.confirm) ====================
-     */
-    function openConfirmModal(message, onConfirmCallback) {
-      const modal = document.getElementById('confirm-modal');
-      const msgEl = document.getElementById('confirm-modal-message');
-      if (msgEl) msgEl.textContent = message;
-      state.pendingConfirmAction = onConfirmCallback;
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      const modal = document.getElementById('confirm-modal');
-      if (modal) modal.classList.add('hidden');
-      state.pendingConfirmAction = null;
-    }
-
-    function executeConfirmAction() {
-      const fn = state.pendingConfirmAction;
-      closeConfirmModal();
-      if (typeof fn === 'function') {
-        fn();
-      }
-    }
-
-    /**
-     * ==================== ADMIN AUTHENTICATION ====================
+     * ==================== PENGURUSAN LOG MASUK ADMIN ====================
      */
     function toggleAdminLoginBox() {
       state.showAdminLoginBox = !state.showAdminLoginBox;
       renderMainView();
-      if (state.showAdminLoginBox) {
-        setTimeout(() => {
-          const input = document.getElementById('admin-password-input');
-          if (input) input.focus();
-        }, 60);
-      }
     }
 
-    function handleAdminLogin(event) {
-      event.preventDefault();
+    async function handleAdminLogin(e) {
+      e.preventDefault();
       const input = document.getElementById('admin-password-input');
-      if (!input) return;
+      const entered = input ? input.value.trim() : '';
+      if (!entered) return;
 
-      if (input.value === state.adminPassword || input.value === ADMIN_PASSWORD) {
+      let verified = false;
+      if (GAS_WEBAPP_URL) {
+        try {
+          const resp = await fetch(GAS_WEBAPP_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            body: JSON.stringify({ action: 'verifyAdmin', adminPassword: entered })
+          });
+          const result = await resp.json();
+          if (result && result.status === 'success' && result.isAdmin) {
+            verified = true;
+          } else if (result && result.status === 'unauthorized') {
+            showToast('Kata laluan Admin tidak tepat.', 'error');
+            return;
+          }
+        } catch (err) {
+          // Offline fallback check below
+          verified = entered === state.adminPassword || entered === ADMIN_PASSWORD;
+        }
+      } else {
+        verified = entered === state.adminPassword || entered === ADMIN_PASSWORD;
+      }
+
+      if (verified) {
         state.isAdmin = true;
-        state.adminPassword = input.value;
+        state.adminPassword = entered;
         state.showAdminLoginBox = false;
         persistData();
         syncAdminControls();
         renderMainView();
+        showToast('Berjaya log masuk sebagai Super Admin!', 'success');
         syncFromGoogleSheets(true);
-        showToast('Log masuk Admin berjaya! Ikon Edit kini diaktifkan.', 'success');
       } else {
-        input.value = '';
-        input.focus();
-        showToast('Kata laluan Admin tidak tepat. Sila cuba lagi.', 'error');
+        showToast('Kata laluan Admin tidak tepat.', 'error');
       }
     }
 
@@ -2794,127 +2617,165 @@
       showToast('Anda telah log keluar daripada mod Admin.', 'info');
     }
 
-    function exportLinksJson() {
-      const exportData = {
-        portal: 'One Stop Center SMADATA',
-        exportedAt: new Date().toISOString(),
-        categories: state.categories,
-        links: state.links
+    /**
+     * ==================== FUNGSI CHAT ====================
+     */
+    function submitChatMessage(e) {
+      e.preventDefault();
+      const senderInput = document.getElementById('chat-sender-input');
+      const roleInput = document.getElementById('chat-role-input');
+      const textInput = document.getElementById('chat-text-input');
+
+      const sender = senderInput ? senderInput.value.trim() : '';
+      const role = roleInput ? roleInput.value : 'Guru & Staf';
+      const text = textInput ? textInput.value.trim() : '';
+
+      if (!sender || !text) {
+        showToast('Sila isi nama dan mesej anda.', 'error');
+        return;
+      }
+
+      state.chatSenderName = sender;
+      state.chatSenderRole = role;
+
+      const now = new Date();
+      const newMsg = {
+        id: 'msg-' + Date.now(),
+        sender,
+        role,
+        isAdminMsg: Boolean(state.isAdmin),
+        time: now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }),
+        text,
+        timestamp: now.toISOString()
       };
-      copyTextToClipboard(
-        JSON.stringify(exportData, null, 2),
-        'Senarai pautan berjaya disalin ke papan keratan!'
+
+      state.chatMessages.unshift(newMsg);
+      persistData();
+      renderMainView();
+      showToast('Mesej berjaya dihantar!', 'success');
+
+      postToGoogleSheets('addChat', { data: newMsg });
+    }
+
+    function confirmDeleteChatMessage(msgId) {
+      if (!state.isAdmin) return;
+      openConfirmModal(
+        'Padam Mesej Chat',
+        'Adakah anda pasti mahu memadam mesej ini daripada ruang Chat?',
+        () => {
+          state.chatMessages = state.chatMessages.filter((m) => m.id !== msgId);
+          persistData();
+          renderMainView();
+          postToGoogleSheets('deleteChat', { id: msgId });
+          showToast('Mesej telah dipadam.', 'success');
+        }
       );
     }
 
     /**
-     * ==================== EDIT / ADD LINK MODAL LOGIC ====================
+     * ==================== MODAL & CRUD: ITEM SISTEM ====================
      */
-    function populateCategorySelect(selectedCatId) {
+    function populateCategorySelect(selectedCatId = 'utama') {
       const select = document.getElementById('edit-link-category');
       if (!select) return;
-
       const options = [
-        { id: 'utama', title: 'Pautan Utama (Atas)' },
-        ...state.categories.map((c) => ({ id: c.id, title: c.title }))
-      ];
-
-      select.innerHTML = options
-        .map(
-          (opt) =>
-            `<option value="${escapeHtml(opt.id)}" ${
-              opt.id === selectedCatId ? 'selected' : ''
-            }>${escapeHtml(opt.title)}</option>`
+        `<option value="utama" ${selectedCatId === 'utama' ? 'selected' : ''}>Akses Pantas (Utama)</option>`,
+        ...state.categories.map(
+          (cat) =>
+            `<option value="${escapeHtml(cat.id)}" ${selectedCatId === cat.id ? 'selected' : ''}>${escapeHtml(cat.title)}</option>`
         )
-        .join('');
+      ];
+      select.innerHTML = options.join('');
     }
 
-    function renderEmojiPicker(selectedIcon) {
+    function renderEmojiPicker(selectedIcon = '🔗') {
       const grid = document.getElementById('emoji-picker-grid');
-      if (!grid) return;
+      const labelEl = document.getElementById('selected-icon-label');
+      const hiddenInput = document.getElementById('edit-link-icon');
+      if (hiddenInput) hiddenInput.value = selectedIcon;
 
+      const selectedMeta = ICON_OPTIONS.find((opt) => opt.key === selectedIcon);
+      if (labelEl) labelEl.textContent = selectedMeta ? selectedMeta.label : selectedIcon;
+
+      if (!grid) return;
       grid.innerHTML = ICON_OPTIONS.map((opt) => {
-        const isSelected = opt.key === selectedIcon;
+        const active = opt.key === selectedIcon;
+        const safeKey = escapeHtml(safeJsArg(opt.key));
         return `
           <button
             type="button"
-            data-icon-key="${escapeHtml(opt.key)}"
+            onclick="selectLinkIcon('${safeKey}')"
             title="${escapeHtml(opt.label)}"
-            onclick="selectLinkIcon('${escapeHtml(opt.key)}')"
-            class="icon-opt-btn h-10 rounded-lg flex items-center justify-center border transition cursor-pointer ${
-              isSelected
-                ? 'bg-teal-50 border-teal-500 ring-2 ring-teal-500/20 scale-105'
-                : 'bg-white border-transparent hover:border-slate-300'
+            class="h-10 rounded-xl flex items-center justify-center border transition cursor-pointer ${
+              active
+                ? 'bg-teal-100 border-teal-600 ring-2 ring-teal-500/30 scale-105'
+                : 'bg-white border-slate-200 hover:bg-slate-100'
             }"
           >
-            ${renderIconMarkup(opt.key, 'w-6 h-6 text-lg')}
+            ${renderIconMarkup(opt.key, 'w-6 h-6 text-xl')}
           </button>
         `;
       }).join('');
-
-      const found = ICON_OPTIONS.find((o) => o.key === selectedIcon);
-      const labelEl = document.getElementById('selected-icon-label');
-      if (labelEl) {
-        labelEl.textContent = found ? found.label : 'Ikon Pautan';
-      }
     }
 
     function selectLinkIcon(iconKey) {
-      const hiddenInput = document.getElementById('edit-link-icon');
-      if (hiddenInput) hiddenInput.value = iconKey;
+      renderEmojiPicker(iconKey);
+    }
 
-      document.querySelectorAll('.icon-opt-btn').forEach((btn) => {
-        if (btn.getAttribute('data-icon-key') === iconKey) {
-          btn.classList.add('bg-teal-50', 'border-teal-500', 'ring-2', 'ring-teal-500/20', 'scale-105');
-          btn.classList.remove('bg-white', 'border-transparent');
+    async function pasteClipboardToUrl() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          const urlInput = document.getElementById('edit-link-url');
+          if (urlInput && text) {
+            urlInput.value = text.trim();
+            showToast('URL berjaya ditampal!', 'success');
+          }
         } else {
-          btn.classList.remove('bg-teal-50', 'border-teal-500', 'ring-2', 'ring-teal-500/20', 'scale-105');
-          btn.classList.add('bg-white', 'border-transparent');
+          showToast('Sila tekan Ctrl+V / tampal terus dalam ruangan URL.', 'info');
         }
-      });
-
-      const found = ICON_OPTIONS.find((o) => o.key === iconKey);
-      const labelEl = document.getElementById('selected-icon-label');
-      if (labelEl) {
-        labelEl.textContent = found ? found.label : 'Ikon Pautan';
+      } catch (err) {
+        showToast('Sila tampal terus dalam ruangan URL.', 'info');
       }
     }
 
     function openAddModal(defaultCategory = 'utama') {
-      if (!state.isAdmin) return;
+      if (!state.isAdmin) {
+        showToast('Sila log masuk sebagai Super Admin terlebih dahulu.', 'error');
+        return;
+      }
+      const modal = document.getElementById('link-modal');
+      const modalTitle = document.getElementById('modal-title');
+      if (modalTitle) modalTitle.textContent = 'Tambah Sistem Baharu';
 
-      document.getElementById('modal-title').textContent = 'Tambah Pautan Baharu';
       document.getElementById('edit-link-id').value = '';
       document.getElementById('edit-link-title').value = '';
       document.getElementById('edit-link-url').value = '';
       document.getElementById('edit-link-subtitle').value = '';
       document.getElementById('edit-link-role').value = 'semua';
-      document.getElementById('edit-link-icon').value = '3d:star';
 
       populateCategorySelect(defaultCategory);
       renderEmojiPicker('3d:star');
-
-      const modal = document.getElementById('link-modal');
       if (modal) modal.classList.remove('hidden');
     }
 
-    function openEditModal(linkId) {
+    function openEditLinkModal(linkId) {
       if (!state.isAdmin) return;
       const link = state.links.find((l) => l.id === linkId);
       if (!link) return;
 
-      document.getElementById('modal-title').textContent = 'Sunting Pautan';
+      const modal = document.getElementById('link-modal');
+      const modalTitle = document.getElementById('modal-title');
+      if (modalTitle) modalTitle.textContent = 'Sunting Maklumat Sistem';
+
       document.getElementById('edit-link-id').value = link.id;
       document.getElementById('edit-link-title').value = link.title || '';
       document.getElementById('edit-link-url').value = link.url || '';
       document.getElementById('edit-link-subtitle').value = link.subtitle || '';
       document.getElementById('edit-link-role').value = link.role || 'semua';
-      document.getElementById('edit-link-icon').value = link.icon || '🔗';
 
       populateCategorySelect(link.category || 'utama');
       renderEmojiPicker(link.icon || '🔗');
-
-      const modal = document.getElementById('link-modal');
       if (modal) modal.classList.remove('hidden');
     }
 
@@ -2923,58 +2784,33 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    async function pasteClipboardToUrl() {
-      try {
-        if (navigator.clipboard && navigator.clipboard.readText) {
-          const text = await navigator.clipboard.readText();
-          if (text) {
-            document.getElementById('edit-link-url').value = text.trim();
-            showToast('Pautan ditampal!', 'success');
-            return;
-          }
-        }
-      } catch (err) {
-        // Fallback focus
-      }
-      const input = document.getElementById('edit-link-url');
-      if (input) input.focus();
-      showToast('Tekan Ctrl+V atau Paste pada ruangan URL.', 'info');
-    }
-
-    function saveLinkForm(event) {
-      event.preventDefault();
+    function saveLinkForm(e) {
+      e.preventDefault();
       if (!state.isAdmin) return;
 
-      const id = document.getElementById('edit-link-id').value.trim();
+      const existingId = document.getElementById('edit-link-id').value.trim();
       const title = document.getElementById('edit-link-title').value.trim();
-      let url = document.getElementById('edit-link-url').value.trim();
+      const url = document.getElementById('edit-link-url').value.trim();
       const subtitle = document.getElementById('edit-link-subtitle').value.trim();
-      const category = document.getElementById('edit-link-category').value;
-      const role = document.getElementById('edit-link-role').value;
+      const category = document.getElementById('edit-link-category').value || 'utama';
+      const role = document.getElementById('edit-link-role').value || 'semua';
       const icon = document.getElementById('edit-link-icon').value || '🔗';
 
-      if (!title || !url) return;
-      if (!/^https?:\/\//i.test(url)) {
-        url = 'https://' + url;
+      if (!title || !url) {
+        showToast('Nama sistem dan alamat URL diperlukan.', 'error');
+        return;
       }
 
-      if (id) {
-        const idx = state.links.findIndex((l) => l.id === id);
+      let targetLink;
+      if (existingId) {
+        const idx = state.links.findIndex((l) => l.id === existingId);
         if (idx !== -1) {
-          state.links[idx] = {
-            ...state.links[idx],
-            title,
-            url,
-            subtitle,
-            category,
-            role,
-            icon
-          };
-          postToGoogleSheets('saveLink', { data: state.links[idx] });
-          showToast(`Pautan "${title}" berjaya dikemas kini!`, 'success');
+          targetLink = { ...state.links[idx], title, url, subtitle, category, role, icon };
+          state.links[idx] = targetLink;
         }
       } else {
-        const newLink = {
+        const maxOrder = state.links.reduce((max, item) => Math.max(max, Number(item.order || 0)), 0);
+        targetLink = {
           id: 'link-' + Date.now(),
           title,
           url,
@@ -2982,35 +2818,333 @@
           category,
           role,
           icon,
-          order: state.links.length + 1
+          order: maxOrder + 1
         };
-        state.links.push(newLink);
-        postToGoogleSheets('saveLink', { data: newLink });
-        showToast(`Pautan baharu "${title}" berjaya ditambah!`, 'success');
+        state.links.push(targetLink);
       }
 
-      closeLinkModal();
       persistData();
+      closeLinkModal();
       renderMainView();
+      showToast(existingId ? 'Maklumat sistem dikemas kini!' : 'Sistem baharu berjaya ditambah!', 'success');
+
+      if (targetLink) {
+        postToGoogleSheets('saveLink', { data: targetLink });
+      }
+    }
+
+    function confirmDeleteLink(linkId) {
+      if (!state.isAdmin) return;
+      const link = state.links.find((l) => l.id === linkId);
+      if (!link) return;
+
+      openConfirmModal(
+        'Padam Item Sistem',
+        `Adakah anda pasti mahu memadam "${link.title}" daripada direktori?`,
+        () => {
+          state.links = state.links.filter((l) => l.id !== linkId);
+          persistData();
+          renderMainView();
+          postToGoogleSheets('deleteLink', { id: linkId });
+          showToast('Item berjaya dipadam.', 'success');
+        }
+      );
     }
 
     /**
-     * ==================== INITIALIZATION ====================
+     * ==================== MODAL & CRUD: HEBAHAN ====================
+     */
+    function openAnnouncementModal() {
+      if (!state.isAdmin) return;
+      document.getElementById('ann-title-input').value = '';
+      document.getElementById('ann-tag-input').value = 'Pentadbiran';
+      document.getElementById('ann-date-input').value = 'Hari Ini';
+      document.getElementById('ann-body-input').value = '';
+      document.getElementById('announcement-modal').classList.remove('hidden');
+    }
+
+    function closeAnnouncementModal() {
+      document.getElementById('announcement-modal').classList.add('hidden');
+    }
+
+    function saveAnnouncementForm(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+
+      const title = document.getElementById('ann-title-input').value.trim();
+      const tag = document.getElementById('ann-tag-input').value || 'Pentadbiran';
+      const date = document.getElementById('ann-date-input').value.trim() || 'Terkini';
+      const body = document.getElementById('ann-body-input').value.trim();
+
+      if (!title || !body) {
+        showToast('Tajuk dan isi hebahan diperlukan.', 'error');
+        return;
+      }
+
+      const newAnn = {
+        id: 'ann-' + Date.now(),
+        title,
+        tag,
+        date,
+        body,
+        createdAt: new Date().toISOString()
+      };
+
+      state.announcements.unshift(newAnn);
+      persistData();
+      closeAnnouncementModal();
+      renderMainView();
+      showToast('Hebahan baharu berjaya disiarkan!', 'success');
+
+      postToGoogleSheets('addAnnouncement', { data: newAnn });
+    }
+
+    function confirmDeleteAnnouncement(annId) {
+      if (!state.isAdmin) return;
+      const ann = state.announcements.find((a) => a.id === annId);
+      if (!ann) return;
+
+      openConfirmModal(
+        'Padam Hebahan',
+        `Adakah anda pasti mahu memadam hebahan "${ann.title}"?`,
+        () => {
+          state.announcements = state.announcements.filter((a) => a.id !== annId);
+          persistData();
+          renderMainView();
+          postToGoogleSheets('deleteAnnouncement', { id: annId });
+          showToast('Hebahan telah dipadam.', 'success');
+        }
+      );
+    }
+
+    /**
+     * ==================== MODAL & CRUD: KATEGORI ====================
+     */
+    function renderCategoryEmojiPicker(selectedIcon = '📁') {
+      const grid = document.getElementById('cat-emoji-grid');
+      const hidden = document.getElementById('cat-icon-input');
+      if (hidden) hidden.value = selectedIcon;
+      if (!grid) return;
+
+      grid.innerHTML = CATEGORY_ICONS.map((icon) => {
+        const active = icon === selectedIcon;
+        const safeIcon = escapeHtml(safeJsArg(icon));
+        return `
+          <button
+            type="button"
+            onclick="selectCategoryIcon('${safeIcon}')"
+            class="h-10 rounded-xl text-xl flex items-center justify-center border transition cursor-pointer ${
+              active
+                ? 'bg-teal-100 border-teal-600 ring-2 ring-teal-500/30'
+                : 'bg-white border-slate-200 hover:bg-slate-100'
+            }"
+          >${escapeHtml(icon)}</button>
+        `;
+      }).join('');
+    }
+
+    function selectCategoryIcon(iconKey) {
+      renderCategoryEmojiPicker(iconKey);
+    }
+
+    function openCategoryModal() {
+      if (!state.isAdmin) return;
+      document.getElementById('cat-title-input').value = '';
+      renderCategoryEmojiPicker('📁');
+      document.getElementById('category-modal').classList.remove('hidden');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('category-modal').classList.add('hidden');
+    }
+
+    function saveCategoryForm(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+
+      const title = document.getElementById('cat-title-input').value.trim().toUpperCase();
+      const icon = document.getElementById('cat-icon-input').value || '📁';
+      if (!title) {
+        showToast('Nama kategori diperlukan.', 'error');
+        return;
+      }
+
+      const maxOrder = state.categories.reduce((max, c) => Math.max(max, Number(c.order || 0)), 0);
+      const newCat = {
+        id: 'cat-' + Date.now(),
+        title,
+        icon,
+        order: maxOrder + 1
+      };
+
+      state.categories.push(newCat);
+      persistData();
+      closeCategoryModal();
+      renderMainView();
+      showToast('Kategori baharu berjaya ditambah!', 'success');
+
+      postToGoogleSheets('saveCategory', { data: newCat });
+    }
+
+    function confirmDeleteCategory(catId) {
+      if (!state.isAdmin) return;
+      const cat = state.categories.find((c) => c.id === catId);
+      if (!cat) return;
+
+      const remainingLinks = state.links.filter((l) => l.category === catId);
+      const extraMsg =
+        remainingLinks.length > 0
+          ? ` (${remainingLinks.length} item di dalamnya akan dipindahkan ke Akses Pantas.)`
+          : '';
+
+      openConfirmModal(
+        'Padam Kategori',
+        `Adakah anda pasti mahu memadam kategori "${cat.title}"?${extraMsg}`,
+        () => {
+          state.categories = state.categories.filter((c) => c.id !== catId);
+          state.links.forEach((l) => {
+            if (l.category === catId) l.category = 'utama';
+          });
+          persistData();
+          renderMainView();
+          postToGoogleSheets('deleteCategory', { id: catId });
+          if (remainingLinks.length > 0) {
+            postToGoogleSheets('reorderAll', {
+              categories: state.categories,
+              links: state.links
+            });
+          }
+          showToast('Kategori berjaya dipadam.', 'success');
+        }
+      );
+    }
+
+    /**
+     * ==================== MODAL & CRUD: AKAUN & KATA LALUAN (ADMIN) ====================
+     */
+    function openCredentialModal() {
+      if (!state.isAdmin) return;
+      document.getElementById('cred-title-input').value = '';
+      document.getElementById('cred-url-input').value = '';
+      document.getElementById('cred-username-input').value = '';
+      document.getElementById('cred-password-input').value = '';
+      document.getElementById('credential-modal').classList.remove('hidden');
+    }
+
+    function closeCredentialModal() {
+      document.getElementById('credential-modal').classList.add('hidden');
+    }
+
+    function saveCredentialForm(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+
+      const title = document.getElementById('cred-title-input').value.trim();
+      const url = document.getElementById('cred-url-input').value.trim();
+      const username = document.getElementById('cred-username-input').value.trim();
+      const password = document.getElementById('cred-password-input').value;
+
+      if (!title || !password) {
+        showToast('Nama sistem dan kata laluan diperlukan.', 'error');
+        return;
+      }
+
+      const newCred = {
+        id: 'cred-' + Date.now(),
+        title,
+        url,
+        username,
+        password,
+        updatedAt: new Date().toISOString()
+      };
+
+      state.credentials.unshift(newCred);
+      persistData();
+      closeCredentialModal();
+      renderMainView();
+      showToast('Rekod akaun & kata laluan disimpan!', 'success');
+
+      postToGoogleSheets('saveCredential', { data: newCred });
+    }
+
+    function togglePasswordVisibility(credId) {
+      state.visiblePasswords[credId] = !state.visiblePasswords[credId];
+      renderMainView();
+    }
+
+    function copyCredentialUsername(credId) {
+      const cred = state.credentials.find((c) => c.id === credId);
+      if (cred && cred.username) {
+        copyTextToClipboard(cred.username, 'ID pengguna berjaya disalin!');
+      }
+    }
+
+    function copyCredentialPassword(credId) {
+      const cred = state.credentials.find((c) => c.id === credId);
+      if (cred && cred.password) {
+        copyTextToClipboard(cred.password, 'Kata laluan berjaya disalin!');
+      }
+    }
+
+    function confirmDeleteCredential(credId) {
+      if (!state.isAdmin) return;
+      const cred = state.credentials.find((c) => c.id === credId);
+      if (!cred) return;
+
+      openConfirmModal(
+        'Padam Rekod Kata Laluan',
+        `Adakah anda pasti mahu memadam rekod "${cred.title}"?`,
+        () => {
+          state.credentials = state.credentials.filter((c) => c.id !== credId);
+          persistData();
+          renderMainView();
+          postToGoogleSheets('deleteCredential', { id: credId });
+          showToast('Rekod kata laluan telah dipadam.', 'success');
+        }
+      );
+    }
+
+    /**
+     * ==================== MODAL PENGESAHAN PADAM ====================
+     */
+    function openConfirmModal(title, message, onConfirm) {
+      state.pendingConfirmAction = onConfirm;
+      const titleEl = document.getElementById('confirm-modal-title');
+      const msgEl = document.getElementById('confirm-modal-message');
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      state.pendingConfirmAction = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function executeConfirmAction() {
+      const action = state.pendingConfirmAction;
+      closeConfirmModal();
+      if (typeof action === 'function') {
+        action();
+      }
+    }
+
+    /**
+     * ==================== PERMULAAN APLIKASI ====================
      */
     function initApp() {
       loadPersistedData();
-      setupPwaSupport();
       syncAdminControls();
       renderRolePills();
-      renderMainView();
+      switchTab('utama');
+      setupPwaSupport();
       syncIframeBottomOffset();
 
-      // Bind live search input
       const searchInput = document.getElementById('search-input');
       const clearBtn = document.getElementById('btn-clear-search');
       if (searchInput) {
         searchInput.addEventListener('input', (e) => {
-          state.searchQuery = e.target.value;
+          state.searchQuery = e.target.value || '';
           if (clearBtn) {
             if (state.searchQuery.trim().length > 0) {
               clearBtn.classList.remove('hidden');
@@ -3022,33 +3156,36 @@
         });
       }
 
-      // Hide iframe loader once page finishes loading inside iframe
-      const portalIframe = document.getElementById('portal-iframe');
-      if (portalIframe) {
-        portalIframe.addEventListener('load', () => {
-          const loader = document.getElementById('iframe-loader');
-          if (loader) loader.classList.add('hidden');
-        });
-      }
-
-      // Close open modals when clicking backdrop
-      ['link-modal', 'announcement-modal', 'pwa-modal', 'category-modal', 'credential-modal', 'confirm-modal'].forEach(
-        (modalId) => {
-          const el = document.getElementById(modalId);
-          if (el) {
-            el.addEventListener('click', (e) => {
-              if (e.target === el) {
-                el.classList.add('hidden');
-              }
-            });
-          }
-        }
-      );
-
-      // Keep iframe offset aligned on resize / orientation change
       window.addEventListener('resize', syncIframeBottomOffset);
 
-      // Sync latest data from Google Sheets Web App in background
+      // Tutup modal apabila menekan latar gelap atau kekunci Escape
+      const modalClosers = {
+        'link-modal': closeLinkModal,
+        'announcement-modal': closeAnnouncementModal,
+        'pwa-modal': closePwaModal,
+        'category-modal': closeCategoryModal,
+        'credential-modal': closeCredentialModal,
+        'confirm-modal': closeConfirmModal
+      };
+
+      Object.keys(modalClosers).forEach((modalId) => {
+        const el = document.getElementById(modalId);
+        if (el) {
+          el.addEventListener('click', (evt) => {
+            if (evt.target === el) {
+              modalClosers[modalId]();
+            }
+          });
+        }
+      });
+
+      document.addEventListener('keydown', (evt) => {
+        if (evt.key === 'Escape') {
+          Object.values(modalClosers).forEach((fn) => fn());
+        }
+      });
+
+      // Segerak automatik di latar belakang semasa aplikasi dibuka
       syncFromGoogleSheets(true);
     }
 
