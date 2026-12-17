@@ -187,8 +187,8 @@
       <!-- Dynamic tab views rendered here -->
     </main>
 
-    <!-- ==================== IFRAME VIEWER (TANPA HEADER & TANPA BUTANG KELUAR) ==================== -->
-    <div id="iframe-viewer" class="hidden fixed inset-x-0 top-0 mx-auto w-full max-w-2xl bg-white z-30 flex flex-col shadow-xl">
+    <!-- ==================== IFRAME VIEWER (SOKONG KAMERA & GPS, TANPA BUTANG KELUAR) ==================== -->
+    <div id="iframe-viewer" class="hidden fixed inset-x-0 top-0 mx-auto w-full max-w-2xl bg-[#F1F5F9] z-30 flex flex-col shadow-xl overflow-hidden">
       <!-- Loading Indicator -->
       <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 text-slate-600 pointer-events-none z-10">
         <div class="w-9 h-9 rounded-full border-4 border-slate-200 border-t-teal-600 animate-spin mb-2.5"></div>
@@ -196,13 +196,18 @@
         <p class="text-[11px] text-slate-400 mt-0.5">Gunakan menu navigasi di bawah untuk kembali</p>
       </div>
 
-      <!-- Full-Area Iframe (Stops cleanly above bottom navigation bar; external nav untouched) -->
-      <iframe
-        id="portal-iframe"
-        src="about:blank"
-        title="Paparan Sistem SMADATA"
-        class="w-full flex-1 border-0 bg-white"
-      ></iframe>
+      <!-- Iframe Host (Dicipta semula dengan izin kamera & GPS setiap kali dibuka) -->
+      <div id="portal-iframe-host" class="w-full flex-1 flex flex-col min-h-0">
+        <iframe
+          id="portal-iframe"
+          src="about:blank"
+          allow="camera; geolocation; fullscreen"
+          allowfullscreen
+          title="Paparan Sistem SMADATA"
+          style="width:100%; height:100%; border:0;"
+          class="w-full flex-1 bg-white"
+        ></iframe>
+      </div>
     </div>
 
     <!-- ==================== BOTTOM NAVIGATION BAR (COMPACT + CENTER UTAMA CIRCLE) ==================== -->
@@ -331,7 +336,7 @@
               Tampal
             </button>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">Masukkan URL Google Form, Google Drive, Portal KPM, atau laman web.</p>
+          <p class="text-[11px] text-slate-400 mt-1">Masukkan URL Google Form, Google Drive, Portal KPM, atau laman web (juga boleh tampal kod &lt;iframe&gt;).</p>
         </div>
 
         <!-- Subtajuk / Label Ringkas -->
@@ -342,7 +347,7 @@
           <input
             id="edit-link-subtitle"
             type="text"
-            placeholder="Contoh: Rekod Harian / Google Drive / KPM"
+            placeholder="Contoh: Imbas Muka / Google Drive / KPM"
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none"
           />
         </div>
@@ -415,7 +420,7 @@
               </div>
             </label>
           </div>
-          <p class="text-[10.5px] text-slate-400 mt-1">Nota: Google Sites, portal idMe/KPM &amp; AppSheet disyorkan pilih <strong>Tab Baharu</strong>.</p>
+          <p class="text-[10.5px] text-slate-400 mt-1">Nota: Google Sites, portal idMe/KPM &amp; AppSheet disyorkan pilih <strong>Tab Baharu</strong>. Sistem Kehadiran imbas muka menyokong kamera &amp; GPS dalam mod <strong>Iframe</strong>.</p>
         </div>
 
         <!-- Ikon / Emoji Picker -->
@@ -770,6 +775,9 @@
     // Google Apps Script Web App Endpoint (Backend SMADATA)
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxDbfnRasZH9EH8waRG-cnKh21l1lwi8K-kDTZxrLLaY0g1KxEHkF1LBAiWS6Kgmw05Kg/exec';
 
+    // URL Sistem Kehadiran Imbas Muka (Kamera & GPS)
+    const KEHADIRAN_IFRAME_URL = 'https://smadatakehadiran.vercel.app/';
+
     // Permanent Super Admin Password
     const ADMIN_PASSWORD = 'superadminsmadata';
     const STORAGE_KEYS = {
@@ -792,6 +800,7 @@
     let logoFallbackIndex = 0;
     let activeSortableInstances = [];
     let openModeManuallyPicked = false;
+    let iframeLoaderTimeoutId = null;
 
     // Role Filter Pills
     const ROLE_FILTERS = [
@@ -818,12 +827,12 @@
         id: 'utama-1',
         title: 'Kehadiran',
         subtitle: 'Imbas Muka / Rekod',
-        url: 'https://apdm.moe.gov.my',
+        url: KEHADIRAN_IFRAME_URL,
         category: 'utama',
         role: 'guru',
         icon: '3d:face-scan',
         order: 1,
-        openMode: 'newtab'
+        openMode: 'iframe'
       },
       {
         id: 'utama-2',
@@ -1591,11 +1600,22 @@
         .replace(/[\u200B-\u200D\uFEFF]/g, '')
         .trim();
       if (!cleaned) return '';
+
+      // Ekstrak URL src jika Admin tertampal keseluruhan tag <iframe>...</iframe>
+      const iframeSrcMatch = cleaned.match(/<iframe[^>]*\bsrc\s*=\s*["']([^"']+)["']/i);
+      if (iframeSrcMatch && iframeSrcMatch[1]) {
+        cleaned = iframeSrcMatch[1].trim();
+      }
+
       if (/^(javascript|data|vbscript):/i.test(cleaned)) return '';
       if (!/^(https?:\/\/|appsheet:\/\/)/i.test(cleaned)) {
         cleaned = 'https://' + cleaned;
       }
       return cleaned;
+    }
+
+    function isKehadiranFaceScanUrl(url) {
+      return /(^|\/\/|\.)smadatakehadiran\.vercel\.app(\/|$|\?|#)/i.test(String(url || ''));
     }
 
     function isAppSheetUrl(url) {
@@ -1624,6 +1644,11 @@
       const savedMode = normalizeOpenMode(link && link.openMode);
       if (savedMode === 'newtab') return true;
       if (savedMode === 'iframe') return false;
+
+      // Kehadiran imbas muka dibuka dalam iframe secara lalai agar sokong kamera & GPS
+      if (isKehadiranFaceScanUrl(normalizedUrl)) {
+        return false;
+      }
 
       // Sandaran automatik untuk data lama yang belum mempunyai nilai openMode
       return (
@@ -1661,6 +1686,41 @@
       viewer.style.bottom = `${navHeight}px`;
     }
 
+    function mountPortalIframe(targetUrl, titleText, isKehadiranMode, onLoadedCallback) {
+      const host = document.getElementById('portal-iframe-host');
+      if (!host) return;
+
+      // Bersihkan iframe lama supaya aliran kamera/GPS terdahulu dihentikan serta-merta
+      host.innerHTML = '';
+
+      if (isKehadiranMode) {
+        host.className = 'w-full flex-1 flex flex-col min-h-0 p-1.5 sm:p-2';
+      } else {
+        host.className = 'w-full flex-1 flex flex-col min-h-0';
+      }
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'portal-iframe';
+      iframe.title = titleText || 'Paparan Sistem SMADATA';
+      iframe.setAttribute('allow', 'camera; geolocation; fullscreen');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.allowFullscreen = true;
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = '0';
+      iframe.style.borderRadius = isKehadiranMode ? '16px' : '0px';
+      iframe.className = isKehadiranMode
+        ? 'w-full h-full flex-1 bg-white shadow-sm'
+        : 'w-full h-full flex-1 bg-white';
+
+      if (typeof onLoadedCallback === 'function') {
+        iframe.addEventListener('load', onLoadedCallback, { once: true });
+      }
+
+      iframe.src = targetUrl;
+      host.appendChild(iframe);
+    }
+
     function openLinkInIframe(linkId) {
       const link = state.links.find((l) => l.id === linkId);
       if (!link || !link.url) return;
@@ -1677,11 +1737,15 @@
       }
 
       const viewer = document.getElementById('iframe-viewer');
-      const iframe = document.getElementById('portal-iframe');
       const loader = document.getElementById('iframe-loader');
       const loadingTitle = document.getElementById('iframe-loading-title');
 
-      if (!viewer || !iframe) return;
+      if (!viewer) return;
+
+      if (iframeLoaderTimeoutId) {
+        clearTimeout(iframeLoaderTimeoutId);
+        iframeLoaderTimeoutId = null;
+      }
 
       state.isIframeOpen = true;
       if (loadingTitle) {
@@ -1693,18 +1757,41 @@
 
       syncIframeBottomOffset();
       viewer.classList.remove('hidden');
-      iframe.src = targetUrl;
 
-      setTimeout(() => {
+      const hideLoader = () => {
         if (loader) loader.classList.add('hidden');
-      }, 2200);
+        if (iframeLoaderTimeoutId) {
+          clearTimeout(iframeLoaderTimeoutId);
+          iframeLoaderTimeoutId = null;
+        }
+      };
+
+      const isKehadiranMode = isKehadiranFaceScanUrl(targetUrl);
+      mountPortalIframe(targetUrl, link.title, isKehadiranMode, hideLoader);
+
+      iframeLoaderTimeoutId = setTimeout(hideLoader, 2400);
     }
 
     function closeIframeViewer() {
       const viewer = document.getElementById('iframe-viewer');
-      const iframe = document.getElementById('portal-iframe');
+      const host = document.getElementById('portal-iframe-host');
+
+      if (iframeLoaderTimeoutId) {
+        clearTimeout(iframeLoaderTimeoutId);
+        iframeLoaderTimeoutId = null;
+      }
+
       if (viewer) viewer.classList.add('hidden');
-      if (iframe) iframe.src = 'about:blank';
+      if (host) {
+        // Kosongkan & gantikan kepada about:blank supaya kamera & GPS dimatikan sepenuhnya
+        const activeIframe = document.getElementById('portal-iframe');
+        if (activeIframe) {
+          activeIframe.src = 'about:blank';
+        }
+        host.className = 'w-full flex-1 flex flex-col min-h-0';
+        host.innerHTML =
+          '<iframe id="portal-iframe" src="about:blank" allow="camera; geolocation; fullscreen" allowfullscreen title="Paparan Sistem SMADATA" style="width:100%; height:100%; border:0;" class="w-full flex-1 bg-white"></iframe>';
+      }
       state.isIframeOpen = false;
       syncIframeBottomOffset();
     }
@@ -2845,6 +2932,11 @@
       const normalized = normalizeLinkUrl(rawUrl);
       if (!normalized) return;
 
+      if (isKehadiranFaceScanUrl(normalized)) {
+        setLinkOpenModeUI('iframe');
+        return;
+      }
+
       const shouldSuggestNewTab =
         isAppSheetUrl(normalized) ||
         isGoogleSiteUrl(normalized) ||
@@ -2983,7 +3075,8 @@
 
       const existingId = document.getElementById('edit-link-id').value.trim();
       const title = document.getElementById('edit-link-title').value.trim();
-      const url = document.getElementById('edit-link-url').value.trim();
+      const rawUrl = document.getElementById('edit-link-url').value.trim();
+      const url = normalizeLinkUrl(rawUrl) || rawUrl;
       const subtitle = document.getElementById('edit-link-subtitle').value.trim();
       const category = document.getElementById('edit-link-category').value || 'utama';
       const role = document.getElementById('edit-link-role').value || 'semua';
